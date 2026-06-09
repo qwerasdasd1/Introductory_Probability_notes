@@ -1,0 +1,101 @@
+\chapter{Markov Chain Monte Carlo}
+
+How do we sample from a probability distribution whose normalizing constant is unknown or computationally intractable? This problem arises throughout Bayesian statistics, statistical physics, and machine learning. Markov Chain Monte Carlo (MCMC) solves it by constructing a Markov chain whose stationary distribution is the target distribution. Run the chain long enough, and the samples are approximately from the target.
+
+\section{The Problem MCMC Solves}
+
+\begin{remarkenv}
+	Suppose we want to compute $\E[g(X)]$ where $X$ has PDF
+	\[
+	f(x) = \frac{1}{Z} h(x),
+	\]
+	where $h(x)$ is known (the unnormalized density) but $Z = \int h(x) \dd x$ is intractable — it is a high-dimensional integral or sum. In Bayesian inference, $f$ is the posterior distribution, $h$ is the likelihood times prior, and $Z$ is the marginal likelihood (evidence). Direct Monte Carlo ($\E[g(X)] \approx \frac{1}{n} \sum g(X_{i})$ with $X_{i} \iid f$) is impossible because we cannot sample directly from $f$. MCMC replaces i.i.d.\ sampling with \textbf{dependent} sampling from a Markov chain that has $f$ as its stationary distribution.
+\end{remarkenv}
+
+\section{The Metropolis–Hastings Algorithm}
+
+\begin{definitionenv}[Metropolis–Hastings Algorithm]
+	To sample from a target distribution $f$ on a state space $S$ (known up to a constant), the Metropolis–Hastings (MH) algorithm proceeds as follows. Given current state $X_{n} = x$:
+	\begin{enumerate}
+		\item \textbf{Propose} a candidate $y \sim q(\cdot \given x)$, where $q$ is a \textbf{proposal distribution} (any distribution we can sample from).
+		\item \textbf{Accept} $X_{n+1} = y$ with probability
+		\[
+		\alpha(x, y) = \min\!\left(1, \frac{f(y) \, q(x \given y)}{f(x) \, q(y \given x)}\right).
+		\]
+		Otherwise, \textbf{reject} and stay: $X_{n+1} = x$.
+	\end{enumerate}
+	The acceptance probability $\alpha(x, y)$ is the \textbf{Metropolis–Hastings ratio}.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The genius of MH: the unknown normalizing constant $Z$ cancels in the ratio $f(y)/f(x) = h(y)/h(x)$. Only the \emph{unnormalized} density $h$ is needed. The proposal $q$ must be chosen by the user; common choices:
+	\begin{itemize}
+		\item \textbf{Random walk MH}: $q(y \given x) = g(y - x)$ (symmetric distribution centered at $x$, e.g., Normal). Since $q(y \given x) = q(x \given y)$ for a symmetric proposal, the ratio simplifies to $\min(1, f(y)/f(x))$.
+		\item \textbf{Independence sampler}: $q(y \given x) = q(y)$ (proposal does not depend on current state). Faster mixing if $q$ approximates $f$ well, but can get stuck otherwise.
+	\end{itemize}
+\end{remarkenv}
+
+\section{Why Metropolis–Hastings Works: Detailed Balance}
+
+\begin{proofenv}[MH Satisfies Detailed Balance]
+	We show that the MH transition kernel $K(x, \cdot)$ satisfies detailed balance with respect to $f$. The probability of moving from $x$ to $y \neq x$ is $K(x, y) = q(y \given x) \, \alpha(x, y)$. Then
+	\[
+	f(x) K(x, y) = f(x) \, q(y \given x) \min\!\left(1, \frac{f(y) q(x \given y)}{f(x) q(y \given x)}\right)
+	= \min\!\left(f(x) q(y \given x),\, f(y) q(x \given y)\right).
+	\]
+	By symmetry, $f(y) K(y, x) = \min(f(y) q(x \given y),\, f(x) q(y \given x))$, which is identical. Hence detailed balance holds, and $f$ is the stationary distribution of the MH chain. Assuming irreducibility and aperiodicity (guaranteed by reasonable proposals), the chain converges to $f$.
+\end{proofenv}
+
+\begin{remarkenv}
+	The MH acceptance probability is not the only choice that yields detailed balance — it is the \textbf{largest possible} acceptance probability consistent with detailed balance. Larger acceptance means faster mixing (fewer rejections), which is why $\min(1, \cdot)$ is optimal among algorithms of this form.
+\end{remarkenv}
+
+\section{Gibbs Sampling}
+
+\begin{definitionenv}[Gibbs Sampling / Heat Bath]
+	Let $\mathbf{X} = (X_{1}, \ldots, X_{d})$ have joint distribution $f$. The \textbf{Gibbs sampler} updates one coordinate at a time by sampling from the full conditional distribution:
+	\begin{enumerate}
+		\item Choose a coordinate $i$ (systematically or randomly).
+		\item Sample $X_{i}' \sim f_{X_{i} \given \mathbf{X}_{-i}}(\cdot \given \mathbf{x}_{-i})$, where $\mathbf{X}_{-i}$ are all coordinates except $i$.
+		\item Set $\mathbf{X}_{\text{new}} = (X_{1}, \ldots, X_{i-1}, X_{i}', X_{i+1}, \ldots, X_{d})$.
+	\end{enumerate}
+\end{definitionenv}
+
+\begin{remarkenv}
+	Gibbs sampling is a special case of Metropolis–Hastings where the proposal is the full conditional and the acceptance probability is always $1$ — no proposals are ever rejected. This makes Gibbs attractive when the full conditionals have a simple form (e.g., conjugate priors in Bayesian models). The price: Gibbs can mix slowly when coordinates are highly correlated, since it moves only along coordinate axes.
+
+	The Gibbs sampler is most natural in \textbf{Bayesian hierarchical models}, where the full conditionals often reduce to standard distributions (Normal, Gamma, Beta). A classic example: the Normal–Inverse-Gamma model for mean and variance.
+\end{remarkenv}
+
+\begin{exampleenv}[Gibbs for Bivariate Normal]
+	Suppose $(X, Y)$ is bivariate Normal with means $0$, variances $1$, and correlation $\rho$. The full conditionals are
+	\[
+	X \given Y = y \sim \Norm(\rho y, 1-\rho^{2}), \qquad Y \given X = x \sim \Norm(\rho x, 1-\rho^{2}).
+	\]
+	The Gibbs sampler alternates: sample $X_{n+1} \sim \Norm(\rho Y_{n}, 1-\rho^{2})$, then $Y_{n+1} \sim \Norm(\rho X_{n+1}, 1-\rho^{2})$. The resulting sequence $(X_{n}, Y_{n})$ converges to the joint bivariate Normal distribution.
+\end{exampleenv}
+
+\section{Convergence Diagnostics and Practical Issues}
+
+\begin{remarkenv}
+	MCMC produces \textbf{dependent} samples. The effective sample size (ESS) is typically much smaller than the chain length:
+	\[
+	\text{ESS} \approx \frac{n}{1 + 2 \sum_{k=1}^{\infty} \rho_{k}},
+	\]
+	where $\rho_{k}$ is the lag-$k$ autocorrelation. High autocorrelation means many iterations are needed for independent-looking information.
+
+	Practical considerations:
+	\begin{itemize}
+		\item \textbf{Burn-in}: Discard the first $B$ iterations, which depend on the initial state and may be far from stationarity. The choice of $B$ is a judgment call; diagnostics like trace plots and the Gelman–Rubin $\hat{R}$ statistic help assess convergence.
+		\item \textbf{Thinning}: Keep every $k$th sample to reduce storage and autocorrelation. Not strictly necessary for expectation estimates (correlated samples still give unbiased estimates; the variance is larger but can be estimated).
+		\item \textbf{Multiple chains}: Run several chains from dispersed starting points. If they converge to the same distribution, that is strong evidence of convergence.
+	\end{itemize}
+\end{remarkenv}
+
+\section{Why MCMC is Revolutionary}
+
+\begin{remarkenv}
+	Before MCMC, Bayesian inference was limited to models with conjugate priors — a tiny, restrictive class. MCMC liberated Bayesian statistics: any model you can write down, you can fit. The price is computational; the reward is flexibility. The development of MCMC (Metropolis et al.\ 1953, Hastings 1970, Geman and Geman 1984, Gelfand and Smith 1990) is one of the most impactful advances in the history of applied mathematics — it turned the Bayesian paradigm from a philosophical position into a practical computational tool.
+
+	MCMC also connects to \textbf{simulated annealing} for optimization: by slowly cooling the target distribution $f^{1/T}$ as iterations proceed ($T \to 0$), the chain concentrates on the global maximum of $f$. This provides a general-purpose, gradient-free global optimization algorithm.
+\end{remarkenv}

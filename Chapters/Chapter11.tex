@@ -1,0 +1,159 @@
+\chapter{Markov Chains}
+
+A Markov chain is a sequence of random variables $X_{0}, X_{1}, X_{2}, \ldots$ that evolves through time with a simple but powerful property: the future depends on the past only through the present. This \textbf{Markov property} makes complex stochastic dynamics analytically tractable while remaining flexible enough to model everything from board games to gene sequences to web page rankings.
+
+\section{The Markov Property and Transition Matrices}
+
+\begin{definitionenv}[Markov Chain]
+	A sequence of random variables $X_{0}, X_{1}, X_{2}, \ldots$ taking values in a finite or countable \textbf{state space} $S$ is a \textbf{Markov chain} if, for all $n \geq 1$ and all states $i_{0}, i_{1}, \ldots, i_{n-1}, i, j$,
+	\[
+	\Pr(X_{n+1} = j \given X_{n} = i, X_{n-1} = i_{n-1}, \ldots, X_{0} = i_{0}) = \Pr(X_{n+1} = j \given X_{n} = i).
+	\]
+	That is, given the present state, the future is conditionally independent of the past.
+\end{definitionenv}
+
+\begin{definitionenv}[Transition Probabilities and Matrices]
+	If the chain is \textbf{time-homogeneous} — $\Pr(X_{n+1} = j \given X_{n} = i)$ does not depend on $n$ — we define the \textbf{transition probabilities}
+	\[
+	q_{ij} = \Pr(X_{n+1} = j \given X_{n} = i), \quad i, j \in S.
+	\]
+	The \textbf{transition matrix} $Q = (q_{ij})$ is a \textbf{stochastic matrix}: every row sums to $1$, and all entries are nonnegative.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The transition matrix $Q$ encodes the entire one-step dynamics of the chain. The $n$-step transition probability $q_{ij}^{(n)} = \Pr(X_{n} = j \given X_{0} = i)$ is the $(i, j)$ entry of $Q^{n}$, the $n$th power of $Q$. This follows from the Chapman–Kolmogorov equations.
+\end{remarkenv}
+
+\begin{theoremenv}[Chapman–Kolmogorov Equations]
+	For any states $i, j$ and nonnegative integers $m, n$,
+	\[
+	q_{ij}^{(m+n)} = \sum_{k \in S} q_{ik}^{(m)} \, q_{kj}^{(n)}.
+	\]
+	In matrix form: $Q^{m+n} = Q^{m} Q^{n}$. This is the semigroup property of the transition semigroup.
+\end{theoremenv}
+
+\begin{proofenv}
+	Condition on $X_{m}$ and use the Markov property:
+	\[
+	\Pr(X_{m+n} = j \given X_{0} = i) = \sum_{k} \Pr(X_{m+n} = j \given X_{m} = k, X_{0} = i) \, \Pr(X_{m} = k \given X_{0} = i)
+	\]
+	\[
+	= \sum_{k} \Pr(X_{m+n} = j \given X_{m} = k) \, \Pr(X_{m} = k \given X_{0} = i) = \sum_{k} q_{ik}^{(m)} q_{kj}^{(n)}.
+	\]
+\end{proofenv}
+
+\begin{remarkenv}
+	The Chapman–Kolmogorov equations are the fundamental identity of Markov chain theory. They say: to go from $i$ to $j$ in $m+n$ steps, you must be at some intermediate state $k$ after $m$ steps. Sum over all possible $k$. This is the matrix version of the Law of Total Probability.
+\end{remarkenv}
+
+\begin{definitionenv}[Marginal Distribution]
+	Let $\mathbf{t}^{(n)}$ be the row vector of state probabilities at time $n$: $t_{i}^{(n)} = \Pr(X_{n} = i)$. Then
+	\[
+	\mathbf{t}^{(n)} = \mathbf{t}^{(0)} Q^{n}.
+	\]
+	The distribution at time $n$ is the initial distribution multiplied by $Q^{n}$.
+\end{definitionenv}
+
+\section{Classification of States}
+
+\begin{definitionenv}[Accessibility and Communication]
+	State $j$ is \textbf{accessible} from $i$ (written $i \to j$) if $q_{ij}^{(n)} > 0$ for some $n \geq 0$. States $i$ and $j$ \textbf{communicate} ($i \leftrightarrow j$) if $i \to j$ and $j \to i$. Communication is an equivalence relation, partitioning $S$ into \textbf{communicating classes}.
+\end{definitionenv}
+
+\begin{definitionenv}[Irreducibility]
+	A Markov chain is \textbf{irreducible} if all states communicate — there is a single communicating class. Intuitively, it is possible to get from any state to any other state.
+\end{definitionenv}
+
+\begin{definitionenv}[Recurrence and Transience]
+	State $i$ is \textbf{recurrent} if, starting from $i$, the chain returns to $i$ with probability $1$. It is \textbf{transient} if the probability of return is strictly less than $1$.
+
+	A recurrent state is \textbf{positive recurrent} if the expected return time is finite. For a finite-state irreducible Markov chain, all states are positive recurrent.
+\end{definitionenv}
+
+\begin{definitionenv}[Periodicity]
+	The \textbf{period} of state $i$ is the greatest common divisor of $\{n \geq 1 : q_{ii}^{(n)} > 0\}$. A state with period $1$ is \textbf{aperiodic}. A chain is aperiodic if all states have period $1$.
+\end{definitionenv}
+
+\section{Stationary Distribution}
+
+\begin{definitionenv}[Stationary Distribution]
+	A probability distribution $\mathbf{s} = (s_{1}, s_{2}, \ldots)$ on $S$ is a \textbf{stationary distribution} for $Q$ if
+	\[
+	\mathbf{s} Q = \mathbf{s}, \quad \text{i.e.,} \quad s_{j} = \sum_{i \in S} s_{i} q_{ij} \quad \text{for all } j.
+	\]
+	If $X_{0} \sim \mathbf{s}$, then $X_{n} \sim \mathbf{s}$ for all $n$ — the chain is in statistical equilibrium.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The equation $\mathbf{s} Q = \mathbf{s}$ says that $\mathbf{s}$ is a left eigenvector of $Q$ with eigenvalue $1$. Together with the normalization condition $\sum_{i} s_{i} = 1$, this is a system of linear equations. For a finite state space, finding the stationary distribution is solving $(Q^{\top} - I) \mathbf{s}^{\top} = 0$ with the sum-to-one constraint.
+\end{remarkenv}
+
+\begin{theoremenv}[Existence and Uniqueness of Stationary Distribution]
+	For a finite, irreducible Markov chain, a unique stationary distribution $\mathbf{s}$ exists. Moreover, $s_{i} > 0$ for all $i$.
+\end{theoremenv}
+
+\begin{exampleenv}[Two-State Chain]
+	Consider a chain on $\{1, 2\}$ with transition matrix
+	\[
+	Q = \begin{pmatrix} 1-\alpha & \alpha \\ \beta & 1-\beta \end{pmatrix}, \quad 0 < \alpha, \beta < 1.
+	\]
+	Solving $\mathbf{s} Q = \mathbf{s}$ yields $s_{1} = \frac{\beta}{\alpha + \beta}$, $s_{2} = \frac{\alpha}{\alpha + \beta}$. The stationary probabilities are inversely proportional to the probabilities of leaving each state.
+\end{exampleenv}
+
+\begin{exampleenv}[Random Walk on a Graph]
+	For a random walk on an undirected graph where, at each step, the walker moves to a uniformly random neighbor, the stationary distribution is proportional to the degrees:
+	\[
+	s_{i} = \frac{\deg(i)}{\sum_{j} \deg(j)}.
+	\]
+	This is easily verified by checking detailed balance: $s_{i} q_{ij} = s_{j} q_{ji}$.
+\end{exampleenv}
+
+\section{Convergence to Stationarity}
+
+\begin{theoremenv}[Convergence Theorem for Markov Chains]
+	Let $X_{0}, X_{1}, \ldots$ be an irreducible, aperiodic, positive recurrent Markov chain with stationary distribution $\mathbf{s}$. Then, for any initial state $i$,
+	\[
+	\lim_{n \to \infty} \Pr(X_{n} = j \given X_{0} = i) = s_{j} \quad \text{for all } j \in S.
+	\]
+	The chain \textbf{converges} to its stationary distribution regardless of where it starts.
+\end{theoremenv}
+
+\begin{remarkenv}
+	The Convergence Theorem is the fundamental result of Markov chain theory. It says that an irreducible, aperiodic chain ``forgets'' its initial state and settles into statistical equilibrium. The conditions are tight:
+	\begin{itemize}
+		\item \textbf{Irreducible}: must be able to reach every state (otherwise some parts of the state space are inaccessible).
+		\item \textbf{Aperiodic}: prevents deterministic cycling (e.g., a $2$-cycle $1 \leftrightarrow 2$ never converges; the distribution alternates).
+		\item \textbf{Positive recurrent}: ensures the stationary distribution is a proper probability distribution.
+	\end{itemize}
+	This theorem is the basis of MCMC (Chapter~12): to sample from a distribution, construct a Markov chain whose stationary distribution is the target and run it until convergence.
+\end{remarkenv}
+
+\section{Detailed Balance and Reversibility}
+
+\begin{definitionenv}[Reversibility / Detailed Balance]
+	A Markov chain with transition matrix $Q$ and distribution $\mathbf{s}$ satisfies \textbf{detailed balance} if
+	\[
+	s_{i} q_{ij} = s_{j} q_{ji} \quad \text{for all } i, j.
+	\]
+	If detailed balance holds, then $\mathbf{s}$ is a stationary distribution (sum both sides over $i$).
+\end{definitionenv}
+
+\begin{remarkenv}
+	Detailed balance means that, in equilibrium, the probability flux from $i$ to $j$ equals the flux from $j$ to $i$. This is a stronger condition than global balance ($\mathbf{s} Q = \mathbf{s}$) and implies \textbf{time-reversibility}: the chain run backwards in time has the same distribution as the chain run forwards. Reversible chains are computationally convenient because detailed balance is easier to verify than the full stationarity equations.
+\end{remarkenv}
+
+\section{Gambler's Ruin as a Markov Chain}
+
+\begin{exampleenv}[Gambler's Ruin, Revisited]
+	The gambler's fortune evolves as a Markov chain on $\{0, 1, \ldots, N\}$ with absorbing states $0$ (ruin) and $N$ (win), and transitions $q_{i,i+1} = p$, $q_{i,i-1} = 1-p$ for $0 < i < N$. This chain is not irreducible (absorbing states), so the Convergence Theorem does not apply — instead, we analyze absorption probabilities via first-step analysis (conditioning on the first bet), yielding Chapter~2's result.
+\end{exampleenv}
+
+\section{PageRank — Markov Chains in Action}
+
+\begin{remarkenv}
+	Google's original PageRank algorithm models web browsing as a Markov chain: a random surfer clicks links with probability $\alpha$ and jumps to a random page with probability $1-\alpha$. The transition matrix is
+	\[
+	Q = \alpha P + (1-\alpha) \frac{1}{N} \bm{1} \bm{1}^{\top},
+	\]
+	where $P$ is the link-based transition matrix. The stationary distribution $\mathbf{s}$ of this irreducible, aperiodic chain is the PageRank vector — the importance score of each page. The problem of ranking web pages reduces to finding the dominant left eigenvector of a stochastic matrix.
+\end{remarkenv}

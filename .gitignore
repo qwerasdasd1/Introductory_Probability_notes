@@ -1,0 +1,25 @@
+# Compilation artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.bbl
+*.blg
+*.thm
+*.nav
+*.snm
+*.vrb
+
+# Textbook PDF (copyrighted, do not redistribute)
+Introduction to Probability*.pdf
+
+# Internal planning documents
+PLAN.md
+macros-to-add.txt
+
+# LaTeX backup files
+*~
+*.bak

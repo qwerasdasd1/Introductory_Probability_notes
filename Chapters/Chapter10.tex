@@ -1,0 +1,211 @@
+\chapter{Inequalities and Limit Theorems}
+
+Probability theory derives its power from two families of results: \textbf{inequalities}, which provide bounds when exact calculations are intractable, and \textbf{limit theorems}, which reveal universal patterns in the aggregate behavior of many random variables. Together, they form the bridge from the particular to the universal — from a single random variable's distribution to the inevitability of the Normal curve.
+
+\section{Fundamental Inequalities}
+
+\subsection{Markov's Inequality}
+
+\begin{theoremenv}[Markov's Inequality]
+	Let $X$ be a nonnegative random variable. For any $a > 0$,
+	\[
+	\Pr(X \geq a) \leq \frac{\E[X]}{a}.
+	\]
+\end{theoremenv}
+
+\begin{proofenv}
+	$\E[X] = \int_{0}^{\infty} x f_{X}(x) \dd x
+	\geq \int_{a}^{\infty} x f_{X}(x) \dd x
+	\geq \int_{a}^{\infty} a f_{X}(x) \dd x
+	= a \Pr(X \geq a)$.
+\end{proofenv}
+
+\begin{remarkenv}
+	Markov's inequality is crude but universal — it requires only that $X \geq 0$ and $\E[X]$ exists. It says: a nonnegative random variable cannot be large with high probability unless its mean is large. The bound is often loose (e.g., for $X \sim \ExpDist(1)$ and $a = 10$, Markov says $\Pr(X \geq 10) \leq 0.1$; the true value is $e^{-10} \approx 4.5 \times 10^{-5}$), but it is the starting point for every other tail bound.
+\end{remarkenv}
+
+\subsection{Chebyshev's Inequality}
+
+\begin{theoremenv}[Chebyshev's Inequality]
+	For any random variable $X$ with finite mean $\mu$ and variance $\sigma^{2}$, and any $c > 0$,
+	\[
+	\Pr(|X - \mu| \geq c) \leq \frac{\Var(X)}{c^{2}} = \frac{\sigma^{2}}{c^{2}}.
+	\]
+	Equivalently, $\Pr(|X - \mu| \geq k \sigma) \leq 1/k^{2}$.
+\end{theoremenv}
+
+\begin{proofenv}
+	Apply Markov's inequality to the nonnegative random variable $(X - \mu)^{2}$ with threshold $c^{2}$:
+	$\Pr((X - \mu)^{2} \geq c^{2}) \leq \E[(X-\mu)^{2}] / c^{2} = \Var(X)/c^{2}$.
+\end{proofenv}
+
+\begin{remarkenv}
+	Chebyshev is universal — it works for any distribution with finite variance — but loose. For $X \sim \Norm(\mu, \sigma^{2})$, Chebyshev gives $\Pr(|X-\mu| \geq 2\sigma) \leq 1/4$, while the true Normal tail is about $0.045$. The strength of Chebyshev is not its numerical accuracy but its \textbf{generality}: it proves that variance controls concentration, and it is the key ingredient in the proof of the Weak Law of Large Numbers.
+\end{remarkenv}
+
+\subsection{Chernoff Bound}
+
+\begin{theoremenv}[Chernoff Bound]
+	For any random variable $X$ and $a \in \R$,
+	\[
+	\Pr(X \geq a) \leq \min_{t > 0} \, e^{-t a} \, M_{X}(t),
+	\]
+	where $M_{X}(t) = \E[e^{tX}]$ is the MGF. Similarly, $\Pr(X \leq a) \leq \min_{t < 0} e^{-t a} M_{X}(t)$.
+\end{theoremenv}
+
+\begin{proofenv}
+	For any $t > 0$, Markov's inequality applied to $e^{tX}$ (which is nonnegative) gives
+	\[
+	\Pr(X \geq a) = \Pr(e^{tX} \geq e^{ta}) \leq \frac{\E[e^{tX}]}{e^{ta}} = e^{-ta} M_{X}(t).
+	\]
+	Optimizing over $t > 0$ yields the tightest exponential bound.
+\end{proofenv}
+
+\begin{remarkenv}
+	Chernoff bounds are the workhorse of theoretical computer science and statistics. By optimizing over $t$, they often give \textbf{exponentially small} tail probabilities — far tighter than Markov or Chebyshev. For sums of independent random variables, the MGF factorizes ($M_{\sum X_{i}}(t) = \prod M_{X_{i}}(t)$), making Chernoff bounds particularly effective. The Hoeffding and Bernstein inequalities are specialized Chernoff bounds for bounded random variables.
+\end{remarkenv}
+
+\subsection{Cauchy–Schwarz Inequality}
+
+\begin{theoremenv}[Cauchy–Schwarz Inequality]
+	For any random variables $X$ and $Y$ with finite second moments,
+	\[
+	|\E[XY]| \leq \sqrt{\E[X^{2}] \, \E[Y^{2}]}.
+	\]
+	Equality holds iff $\Pr(aX = bY) = 1$ for some constants $a, b$, not both zero.
+\end{theoremenv}
+
+\begin{corollaryenv}
+	$|\Cov(X, Y)| \leq \SD(X) \, \SD(Y)$, so $|\Corr(X, Y)| \leq 1$.
+\end{corollaryenv}
+
+\subsection{Jensen's Inequality}
+
+\begin{theoremenv}[Jensen's Inequality]
+	If $g$ is a convex function, then $\E[g(X)] \geq g(\E[X])$, provided the expectations exist. If $g$ is concave, the inequality reverses.
+\end{theoremenv}
+
+\begin{exampleenv}
+	\begin{itemize}
+		\item $g(x) = x^{2}$ (convex): $\E[X^{2}] \geq (\E[X])^{2}$, so $\Var(X) \geq 0$.
+		\item $g(x) = 1/x$ (convex for $x > 0$): $\E[1/X] \geq 1/\E[X]$ (by Jensen, not equality in general).
+		\item $g(x) = \log x$ (concave): $\E[\log X] \leq \log \E[X]$.
+	\end{itemize}
+\end{exampleenv}
+
+\section{The Law of Large Numbers}
+
+The Law of Large Numbers (LLN) is the mathematical formalization of the intuitive idea that averages stabilize over many trials.
+
+\subsection{The Weak Law of Large Numbers (WLLN)}
+
+\begin{theoremenv}[Weak Law of Large Numbers]
+	Let $X_{1}, X_{2}, \ldots$ be i.i.d.\ with finite mean $\mu$ and finite variance $\sigma^{2}$. Let $\bar{X}_{n} = \frac{1}{n} \sum_{i=1}^{n} X_{i}$. Then for any $\epsilon > 0$,
+	\[
+	\Pr(|\bar{X}_{n} - \mu| > \epsilon) \to 0 \quad \text{as} \quad n \to \infty.
+	\]
+	We say that $\bar{X}_{n}$ \textbf{converges in probability} to $\mu$, denoted $\bar{X}_{n} \convP \mu$.
+\end{theoremenv}
+
+\begin{proofenv}
+	$\E[\bar{X}_{n}] = \mu$, $\Var(\bar{X}_{n}) = \sigma^{2}/n$. By Chebyshev's inequality,
+	\[
+	\Pr(|\bar{X}_{n} - \mu| > \epsilon) \leq \frac{\Var(\bar{X}_{n})}{\epsilon^{2}} = \frac{\sigma^{2}}{n \epsilon^{2}} \to 0 \quad \text{as } n \to \infty.
+	\]
+\end{proofenv}
+
+\begin{remarkenv}
+	The WLLN guarantees that the sample mean is \textbf{consistent}: with enough data, it gets arbitrarily close to the true mean with high probability. The proof shows why variance control is crucial — $\Var(\bar{X}_{n}) = \sigma^{2}/n \to 0$ is the mathematical expression of the intuition that averaging reduces noise.
+
+	The finite-variance assumption can be relaxed: the WLLN holds under the weaker condition $\E[|X_{1}|] < \infty$ (Khinchin's theorem). The Cauchy distribution ($\E[|X|] = \infty$) is the canonical counterexample where the LLN fails.
+\end{remarkenv}
+
+\subsection{The Strong Law of Large Numbers (SLLN)}
+
+\begin{theoremenv}[Strong Law of Large Numbers]
+	Let $X_{1}, X_{2}, \ldots$ be i.i.d.\ with finite mean $\mu$. Then
+	\[
+	\Pr\left(\lim_{n \to \infty} \bar{X}_{n} = \mu\right) = 1.
+	\]
+	We say $\bar{X}_{n}$ \textbf{converges almost surely} to $\mu$, denoted $\bar{X}_{n} \convAS \mu$.
+\end{theoremenv}
+
+\begin{remarkenv}
+	The difference between Weak and Strong laws is the \emph{mode} of convergence:
+	\begin{itemize}
+		\item \textbf{Weak}: For large $n$, $\bar{X}_{n}$ is close to $\mu$ with high probability — but \emph{for each $n$ individually}, there is no guarantee that the entire sequence $\bar{X}_{1}, \bar{X}_{2}, \ldots$ as a whole converges.
+		\item \textbf{Strong}: With probability $1$, the entire sequence $\bar{X}_{n}$ converges to $\mu$ — except possibly for a set of sample paths of probability zero.
+	\end{itemize}
+	The SLLN is a deeper theorem (requiring more advanced tools like the Borel–Cantelli lemmas and Kolmogorov's maximal inequality), but the intuition is the same: averages stabilize.
+\end{remarkenv}
+
+\section{The Central Limit Theorem}
+
+\begin{theoremenv}[Central Limit Theorem — CLT]
+	Let $X_{1}, X_{2}, \ldots$ be i.i.d.\ with finite mean $\mu$ and finite variance $\sigma^{2} > 0$. Then the standardized sum
+	\[
+	Z_{n} = \frac{\sum_{i=1}^{n} X_{i} - n \mu}{\sigma \sqrt{n}} = \frac{\bar{X}_{n} - \mu}{\sigma / \sqrt{n}}
+	\]
+	converges in distribution to the standard Normal:
+	\[
+	Z_{n} \convD \Norm(0, 1).
+	\]
+	That is, for any fixed $z \in \R$,
+	\[
+	\lim_{n \to \infty} \Pr(Z_{n} \leq z) = \Phi(z) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{z} e^{-t^{2}/2} \dd t.
+	\]
+\end{theoremenv}
+
+\begin{remarkenv}
+	The Central Limit Theorem is the crown jewel of probability theory — its most celebrated and consequential result. It explains the ubiquity of the Normal distribution in nature and data: whenever a quantity is the sum of many small, independent, roughly comparable contributions, its distribution is approximately Normal, \textbf{regardless of the distribution of the individual contributions}. The CLT is the reason the ``bell curve'' appears everywhere — from measurement errors to heights to sample means.
+
+	Key conditions: (1) independence, (2) identical distribution, (3) finite variance. The theorem is robust — many generalizations relax these (Lindeberg–Feller for non-identical distributions, martingale CLT for dependent sequences, stable laws for infinite variance).
+\end{remarkenv}
+
+\subsection{Proof Sketch via MGFs}
+
+\begin{proofenv}[Sketch]
+	Assume the MGF of $X_{i}$ exists in a neighborhood of $0$. Let $Y_{i} = \frac{X_{i} - \mu}{\sigma}$, so $\E[Y_{i}] = 0$, $\Var(Y_{i}) = 1$. Then $Z_{n} = \frac{1}{\sqrt{n}} \sum_{i=1}^{n} Y_{i}$.
+
+	The MGF of $Z_{n}$ is
+	\[
+	M_{Z_{n}}(t) = \E\left[e^{t Z_{n}}\right] = \prod_{i=1}^{n} \E\left[e^{\frac{t}{\sqrt{n}} Y_{i}}\right] = \left(M_{Y}\!\left(\frac{t}{\sqrt{n}}\right)\right)^{n},
+	\]
+	by independence. Expanding $M_{Y}(u) = \E[e^{uY}] = 1 + u\E[Y] + \frac{u^{2}}{2}\E[Y^{2}] + \frac{u^{3}}{6}\E[Y^{3}] + \cdots = 1 + \frac{u^{2}}{2} + o(u^{2})$ (since $\E[Y]=0$, $\E[Y^{2}]=1$). Hence
+	\[
+	M_{Z_{n}}(t) = \left(1 + \frac{t^{2}}{2n} + o\!\left(\frac{1}{n}\right)\right)^{n} \longrightarrow e^{t^{2}/2} \quad \text{as } n \to \infty,
+	\]
+	which is the MGF of $\Norm(0, 1)$. Since MGF convergence implies convergence in distribution, the CLT follows.
+\end{proofenv}
+
+\subsection{Applications of the CLT}
+
+\begin{exampleenv}[Binomial Approximation]
+	For $X \sim \Bin(n, p)$, the CLT gives $X \approx \Norm(np, np(1-p))$ for large $n$, with the standardized version $\frac{X - np}{\sqrt{np(1-p)}} \convD \Norm(0, 1)$. This is the \textbf{de Moivre–Laplace theorem} — historically, the first version of the CLT (1733). The approximation is reasonable when $np \geq 10$ and $n(1-p) \geq 10$.
+\end{exampleenv}
+
+\begin{exampleenv}[Confidence Intervals]
+	For a large i.i.d.\ sample $X_{1}, \ldots, X_{n}$ with unknown $\mu$ and known $\sigma$, the CLT justifies the approximate $95\%$ confidence interval:
+	\[
+	\bar{X}_{n} \pm 1.96 \, \frac{\sigma}{\sqrt{n}}.
+	\]
+	This is the basis of most introductory statistical inference: with $n$ large enough, Normality of the sample mean is guaranteed by the CLT, not by assuming Normal data.
+\end{exampleenv}
+
+\section{Connections and Hierarchy}
+
+\begin{remarkenv}
+	The inequalities and limit theorems of this chapter form a tight logical hierarchy:
+	\begin{center}
+	\begin{tabular}{c}
+		\textbf{Markov} (crudest, nonnegative r.v.s only) \\
+		$\Downarrow$ (apply to $(X-\mu)^{2}$) \\
+		\textbf{Chebyshev} (requires variance) \\
+		$\Downarrow$ (apply to $\bar{X}_{n}$) \\
+		\textbf{Weak Law of Large Numbers} \\
+		$\Downarrow$ (standardize the sum) \\
+		\textbf{Central Limit Theorem} (refines WLLN: gives the \emph{shape} of fluctuations)
+	\end{tabular}
+	\end{center}
+	Markov $\to$ Chebyshev $\to$ WLLN $\to$ CLT traces a path from a trivial algebraic fact to the deepest result of classical probability. Chebyshev's inequality proves the WLLN; the CLT goes further by characterizing the \emph{distribution} of the fluctuations $(\bar{X}_{n} - \mu)$, not just their magnitude. The Chernoff bound provides exponentially sharper tail bounds when MGFs exist — filling the gap between Chebyshev (polynomial tail) and exact computation.
+\end{remarkenv}

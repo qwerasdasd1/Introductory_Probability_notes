@@ -1,0 +1,210 @@
+\chapter{Moments}
+
+Moments are numerical summaries of a distribution — its location, spread, asymmetry, and tail weight. The expectation and variance we have already met are the first two moments. We now develop a unified framework via the moment generating function.
+
+\section{Moments of a Distribution}
+
+\begin{definitionenv}[Moments]
+	The \textbf{$k$th moment} of $X$ is $\E[X^{k}]$. The \textbf{$k$th central moment} is $\E[(X - \E[X])^{k}]$. The \textbf{$k$th standardized moment} is $\E[Z^{k}]$ where $Z = \frac{X - \E[X]}{\SD(X)}$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	\begin{itemize}
+		\item $1$st moment $\E[X]$: the mean (location).
+		\item $2$nd central moment $\E[(X - \E[X])^{2}]$: the variance (spread).
+		\item $3$rd standardized moment $\E[Z^{3}]$: the \textbf{skewness} (asymmetry).
+		\item $4$th standardized moment $\E[Z^{4}]$: the \textbf{kurtosis} (tail weight, relative to Normal).
+	\end{itemize}
+\end{remarkenv}
+
+\begin{definitionenv}[Skewness]
+	The \textbf{skewness} of $X$ is
+	\[
+	\Skew(X) = \E\left[\left(\frac{X - \E[X]}{\SD(X)}\right)^{3}\right].
+	\]
+	Positive skewness means the right tail is heavier than the left (distribution leans right). Negative skewness means the opposite. Symmetric distributions have zero skewness (when the third moment exists).
+\end{definitionenv}
+
+\begin{definitionenv}[Kurtosis]
+	The \textbf{kurtosis} (or excess kurtosis) of $X$ is
+	\[
+	\Kurt(X) = \E\left[\left(\frac{X - \E[X]}{\SD(X)}\right)^{4}\right] - 3.
+	\]
+	The subtraction of $3$ (the kurtosis of the Normal distribution) makes the Normal the benchmark: $\Kurt(\Norm) = 0$. Distributions with positive kurtosis have heavier tails than the Normal; negative kurtosis means lighter tails.
+\end{definitionenv}
+
+\section{Moment Generating Functions}
+
+\begin{definitionenv}[Moment Generating Function]
+	The \textbf{moment generating function} (MGF) of $X$ is
+	\[
+	M_{X}(t) = \E[e^{tX}],
+	\]
+	defined for all $t \in \R$ for which the expectation is finite. The MGF always satisfies $M_{X}(0) = 1$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	Why the name? Expand the exponential: $M_{X}(t) = \E[1 + tX + \frac{t^{2}X^{2}}{2!} + \frac{t^{3}X^{3}}{3!} + \cdots]$. Differentiating $k$ times and setting $t=0$ extracts the $k$th moment:
+	\[
+	M_{X}^{(k)}(0) = \E[X^{k}].
+	\]
+	The MGF \textbf{generates} the moments. However, the MGF may not exist (the integral may diverge for all $t \neq 0$) — in which case we fall back on the characteristic function $\E[e^{itX}]$, which always exists but uses complex numbers.
+\end{remarkenv}
+
+\begin{propositionenv}[MGF Determines the Distribution]
+	If $M_{X}(t) = M_{Y}(t)$ for all $t$ in an open interval containing $0$, then $X$ and $Y$ have the same distribution. In other words, the MGF uniquely characterizes the distribution (when it exists).
+\end{propositionenv}
+
+\subsection{MGFs of Named Distributions}
+
+\begin{exampleenv}
+	\begin{itemize}
+		\item $\Bern(p)$: $M(t) = (1-p) + p e^{t}$. Then $M'(0) = p = \E[X]$.
+		\item $\Bin(n,p)$: $M(t) = ((1-p) + p e^{t})^{n}$. (Since $\Bin(n,p)$ is a sum of $n$ independent $\Bern(p)$; MGF of sum = product of MGFs.
+		\item $\Pois(\lambda)$: $M(t) = e^{\lambda(e^{t} - 1)}$. Then $M'(0) = \lambda$, $M''(0) = \lambda^{2} + \lambda$, so $\Var(X) = \lambda$.
+		\item $\ExpDist(\lambda)$: $M(t) = \frac{\lambda}{\lambda - t}$, for $t < \lambda$.
+		\item $\Norm(\mu, \sigma^{2})$: $M(t) = e^{\mu t + \frac{1}{2} \sigma^{2} t^{2}}$.
+		\item $\Norm(0, 1)$: $M(t) = e^{t^{2}/2}$.
+	\end{itemize}
+\end{exampleenv}
+
+\begin{remarkenv}
+	The Normal MGF $e^{\mu t + \sigma^{2} t^{2}/2}$ is particularly elegant: the exponent is a quadratic in $t$, with coefficients $\mu$ (mean) and $\sigma^{2}$ (variance). This form makes the Normal especially tractable under addition: the MGF of a sum of independent Normals multiplies, and the product of exponentials with quadratic exponents is again an exponential with a quadratic exponent — confirming that the sum is Normal.
+\end{remarkenv}
+
+\section{MGFs of Sums of Independent Random Variables}
+
+\begin{theoremenv}[MGF of a Sum]
+	If $X$ and $Y$ are independent, then
+	\[
+	M_{X+Y}(t) = \E[e^{t(X+Y)}] = \E[e^{tX} e^{tY}] = \E[e^{tX}] \, \E[e^{tY}] = M_{X}(t) M_{Y}(t).
+	\]
+	More generally, if $X_{1}, \ldots, X_{n}$ are independent, then $M_{X_{1}+\cdots+X_{n}}(t) = \prod_{i=1}^{n} M_{X_{i}}(t)$.
+\end{theoremenv}
+
+\begin{proofenv}
+	The key step $\E[e^{tX} e^{tY}] = \E[e^{tX}] \E[e^{tY}]$ uses the fact that if $X$ and $Y$ are independent, then any functions $g(X)$ and $h(Y)$ are independent, and the expectation of their product factorizes.
+\end{proofenv}
+
+\begin{exampleenv}[Sum of Independent Poissons]
+	If $X \sim \Pois(\lambda_{1})$, $Y \sim \Pois(\lambda_{2})$, $X \indep Y$, then
+	\[
+	M_{X+Y}(t) = e^{\lambda_{1}(e^{t}-1)} e^{\lambda_{2}(e^{t}-1)} = e^{(\lambda_{1}+\lambda_{2})(e^{t}-1)},
+	\]
+	which is the MGF of $\Pois(\lambda_{1}+\lambda_{2})$. Since the MGF uniquely determines the distribution, $X+Y \sim \Pois(\lambda_{1}+\lambda_{2})$.
+\end{exampleenv}
+
+\begin{remarkenv}
+	This MGF-based proof is far cleaner than a convolution (summing over PMF). The MGF is the tool of choice for proving that sums of independent r.v.s from a given family stay in that family. This property — \textbf{closure under convolution} — holds for Binomial, Poisson, Normal, Gamma, and Negative Binomial (with fixed $p$).
+\end{remarkenv}
+
+\section{Variance of a Sum and the Sample Mean}
+
+\begin{theoremenv}[Variance of a Sum]
+	For any random variables $X_{1}, \ldots, X_{n}$,
+	\[
+	\Var\left(\sum_{i=1}^{n} X_{i}\right) = \sum_{i=1}^{n} \Var(X_{i}) + 2 \sum_{i < j} \Cov(X_{i}, X_{j}).
+	\]
+	If $X_{1}, \ldots, X_{n}$ are independent, then $\Var(\sum X_{i}) = \sum \Var(X_{i})$.
+\end{theoremenv}
+
+\begin{exampleenv}[Sample Mean]
+	Let $X_{1}, \ldots, X_{n}$ be i.i.d.\ with mean $\mu$ and variance $\sigma^{2}$. The \textbf{sample mean} $\bar{X}_{n} = \frac{1}{n} \sum_{i=1}^{n} X_{i}$ satisfies
+	\[
+	\E[\bar{X}_{n}] = \mu, \qquad \Var(\bar{X}_{n}) = \frac{\sigma^{2}}{n}.
+	\]
+	As $n \to \infty$, $\Var(\bar{X}_{n}) \to 0$ — the sample mean concentrates around the true mean. This is the intuition behind the Law of Large Numbers.
+\end{exampleenv}
+
+\section{The Law of Total Expectation (Adam's Law)}
+
+\begin{theoremenv}[Adam's Law / Law of Total Expectation]
+	For any random variables $X$ and $Y$ (with $Y$ discrete or continuous),
+	\[
+	\E[X] = \E[\E[X \given Y]].
+	\]
+	The inner expectation is over $X$, holding $Y$ fixed; the outer expectation averages over $Y$.
+\end{theoremenv}
+
+\begin{proofenv}[Discrete case]
+	\begin{align*}
+	\E[\E[X \given Y]] &= \sum_{y} \E[X \given Y = y] \, \Pr(Y = y) \\
+	&= \sum_{y} \sum_{x} x \, \Pr(X = x \given Y = y) \Pr(Y = y) \\
+	&= \sum_{x} x \sum_{y} \Pr(X = x, Y = y)
+	= \sum_{x} x \, \Pr(X = x) = \E[X].
+	\end{align*}
+\end{proofenv}
+
+\begin{remarkenv}
+	Adam's Law is a towering result. It lets us compute an expectation by first conditioning on something that simplifies the problem. The pattern:
+	\begin{enumerate}
+		\item Identify a random variable $Y$ such that, given $Y = y$, the conditional expectation $\E[X \given Y = y]$ is easy.
+		\item Compute $\E[X \given Y = y] = g(y)$.
+		\item Then $\E[X] = \E[g(Y)]$.
+	\end{enumerate}
+	This is the expectation analogue of the Law of Total Probability.
+\end{remarkenv}
+
+\section{Eve's Law (Law of Total Variance)}
+
+\begin{theoremenv}[Eve's Law / Law of Total Variance]
+	\[
+	\Var(X) = \E[\Var(X \given Y)] + \Var(\E[X \given Y]).
+	\]
+\end{theoremenv}
+
+\begin{remarkenv}
+	This decomposes the total variance of $X$ into two pieces:
+	\begin{itemize}
+		\item \textbf{Within-group variance}: $\E[\Var(X \given Y)]$ — the average variability of $X$ \emph{within} each level of $Y$.
+		\item \textbf{Between-group variance}: $\Var(\E[X \given Y])$ — the variability of the group means \emph{across} levels of $Y$.
+	\end{itemize}
+	This decomposition is the foundation of Analysis of Variance (ANOVA) in statistics.
+\end{remarkenv}
+
+\begin{proofenv}[Sketch]
+	Start from $\Var(X) = \E[X^{2}] - (\E[X])^{2}$. Apply Adam's Law to $\E[X^{2}]$ and $\E[X]$ conditioning on $Y$, then reorganize terms to get the two variance components.
+\end{proofenv}
+
+\begin{exampleenv}
+	Suppose we randomly select a coin from a bag: half are fair ($p = 1/2$), half have $p = 3/4$. We flip the selected coin once and let $X$ be the outcome. Let $Y$ be the coin type ($p$). Then:
+	\[
+	\E[\Var(X \given Y)] = \frac{1}{2} \cdot \frac{1}{4} + \frac{1}{2} \cdot \frac{3}{16} = \frac{7}{32},
+	\]
+	\[
+	\Var(\E[X \given Y]) = \Var\left(\frac{1}{2} \cdot \frac{1}{2} + \frac{3}{4} \cdot \frac{1}{2}\right)
+	\]
+	Wait — compute properly: $\E[X \given Y = \text{fair}] = 1/2$, $\E[X \given Y = \text{biased}] = 3/4$. The random variable $\E[X \given Y]$ takes values $1/2$ and $3/4$ with probability $1/2$ each, so its mean is $(1/2+3/4)/2 = 5/8$, and its variance is $\frac{1}{2}(1/2-5/8)^{2} + \frac{1}{2}(3/4-5/8)^{2} = 1/64$. Meanwhile the within-group variance is $(1/2)(1/4) + (1/2)(3/4)(1/4) = 7/32 = 14/64$. Total variance = $15/64$, matching $\E[X^{2}] - (\E[X])^{2} = 5/8 - 25/64 = 15/64$.
+\end{exampleenv}
+
+\section{The Beta and Gamma Distributions}
+
+\begin{definitionenv}[Gamma Function]
+	The \textbf{Gamma function} is $\Gamma(\alpha) = \int_{0}^{\infty} x^{\alpha-1} e^{-x} \dd x$, for $\alpha > 0$. It satisfies $\Gamma(\alpha+1) = \alpha \Gamma(\alpha)$ and $\Gamma(n) = (n-1)!$ for integer $n \geq 1$. In particular, $\Gamma(1/2) = \sqrt{\pi}$.
+\end{definitionenv}
+
+\begin{definitionenv}[Gamma Distribution]
+	$X$ has the \textbf{Gamma distribution} with shape $\alpha > 0$ and rate $\lambda > 0$, denoted $X \sim \GammaDist(\alpha, \lambda)$, if its PDF is
+	\[
+	f_{X}(x) = \frac{\lambda^{\alpha}}{\Gamma(\alpha)} x^{\alpha-1} e^{-\lambda x}, \quad x > 0.
+	\]
+	$\E[X] = \alpha/\lambda$, $\Var(X) = \alpha/\lambda^{2}$. The MGF is $M(t) = (\frac{\lambda}{\lambda-t})^{\alpha}$ for $t < \lambda$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The Gamma generalizes the Exponential: $\GammaDist(1, \lambda) = \ExpDist(\lambda)$. Moreover, if $X_{1}, \ldots, X_{n} \iid \ExpDist(\lambda)$, then $X_{1} + \cdots + X_{n} \sim \GammaDist(n, \lambda)$. This follows immediately from MGFs: the MGF of a sum of independent Exponentials is $(\frac{\lambda}{\lambda-t})^{n}$, which is the MGF of $\GammaDist(n, \lambda)$. The Gamma distribution thus describes waiting times in a Poisson process: the time until the $n$th arrival is $\GammaDist(n, \lambda)$.
+\end{remarkenv}
+
+\begin{definitionenv}[Beta Distribution]
+	$X$ has the \textbf{Beta distribution} with parameters $\alpha > 0$ and $\beta > 0$, denoted $X \sim \BetaDist(\alpha, \beta)$, if its PDF is
+	\[
+	f_{X}(x) = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)} x^{\alpha-1} (1-x)^{\beta-1}, \quad 0 < x < 1.
+	\]
+	$\E[X] = \frac{\alpha}{\alpha+\beta}$, $\Var(X) = \frac{\alpha\beta}{(\alpha+\beta)^{2}(\alpha+\beta+1)}$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The Beta is the natural distribution on $[0,1]$ — the continuous analogue of the Binomial's success probability. In Bayesian statistics, the Beta is the \textbf{conjugate prior} for the Binomial: if the prior on $p$ is $\BetaDist(\alpha, \beta)$ and we observe $k$ successes in $n$ trials, the posterior is $\BetaDist(\alpha+k, \beta + n-k)$. The $\Unif(0,1)$ is the special case $\BetaDist(1,1)$.
+
+	The normalizing constant $B(\alpha,\beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha+\beta)}$ is the \textbf{Beta function}.
+\end{remarkenv}

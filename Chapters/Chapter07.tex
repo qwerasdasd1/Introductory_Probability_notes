@@ -1,0 +1,218 @@
+\chapter{Joint Distributions}
+
+So far we have studied one random variable at a time. But the real power of probability emerges when we consider multiple random variables \emph{together} — their joint behavior, dependence structure, and how information about one constrains another.
+
+\section{Joint and Marginal Distributions}
+
+\subsection{Discrete Case}
+
+\begin{definitionenv}[Joint PMF]
+	For discrete random variables $X$ and $Y$, the \textbf{joint PMF} is
+	\[
+	p_{X,Y}(x, y) = \Pr(X = x, Y = y).
+	\]
+	It satisfies $p_{X,Y}(x, y) \geq 0$ and $\sum_{x} \sum_{y} p_{X,Y}(x,y) = 1$.
+\end{definitionenv}
+
+\begin{definitionenv}[Marginal PMF]
+	Given the joint PMF, the \textbf{marginal PMF} of $X$ is obtained by summing out $Y$:
+	\[
+	p_{X}(x) = \sum_{y} p_{X,Y}(x, y).
+	\]
+	Similarly, $p_{Y}(y) = \sum_{x} p_{X,Y}(x, y)$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The word ``marginal'' comes from the fact that these sums were traditionally written in the margins of a joint probability table. The crucial point: the marginal distribution of $X$ discards all information about $Y$, including any dependence between $X$ and $Y$. Two very different joint distributions can have identical marginals.
+\end{remarkenv}
+
+\subsection{Continuous Case}
+
+\begin{definitionenv}[Joint PDF]
+	Random variables $X$ and $Y$ are \textbf{jointly continuous} if there exists a nonnegative function $f_{X,Y}(x,y)$ such that for any region $A \subseteq \R^{2}$,
+	\[
+	\Pr((X,Y) \in A) = \iint_{A} f_{X,Y}(x, y) \dd x \dd y.
+	\]
+	The joint PDF integrates to $1$ over $\R^{2}$.
+\end{definitionenv}
+
+\begin{definitionenv}[Marginal PDF]
+	\[
+	f_{X}(x) = \int_{-\infty}^{\infty} f_{X,Y}(x,y) \dd y, \qquad
+	f_{Y}(y) = \int_{-\infty}^{\infty} f_{X,Y}(x,y) \dd x.
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	The marginal PDF of $X$ is obtained by ``integrating out'' $Y$. Geometrically, $f_{X}(x)$ is the cross-sectional area of the joint density surface above the vertical line at $x$.
+\end{remarkenv}
+
+\subsection{Joint and Marginal CDFs}
+
+\begin{definitionenv}[Joint CDF]
+	$F_{X,Y}(x, y) = \Pr(X \leq x, Y \leq y)$. For jointly continuous r.v.s,
+	\[
+	F_{X,Y}(x, y) = \int_{-\infty}^{x} \int_{-\infty}^{y} f_{X,Y}(u, v) \dd v \dd u,
+	\]
+	and $f_{X,Y}(x, y) = \frac{\partial^{2}}{\partial x \partial y} F_{X,Y}(x, y)$ at continuity points.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The marginal CDF of $X$ is $F_{X}(x) = \Pr(X \leq x) = F_{X,Y}(x, \infty)$. Letting $y \to \infty$ in the joint CDF recovers the marginal CDF of $X$. This parallels summing over $y$ in the discrete PMF case and integrating out $y$ in the continuous PDF case.
+\end{remarkenv}
+
+\section{Conditional Distributions}
+
+\begin{definitionenv}[Conditional PMF — Discrete]
+	If $\Pr(Y = y) > 0$, the \textbf{conditional PMF} of $X$ given $Y = y$ is
+	\[
+	p_{X|Y}(x \given y) = \condpr{X = x}{Y = y} = \frac{p_{X,Y}(x, y)}{p_{Y}(y)}.
+	\]
+\end{definitionenv}
+
+\begin{definitionenv}[Conditional PDF — Continuous]
+	If $f_{Y}(y) > 0$, the \textbf{conditional PDF} of $X$ given $Y = y$ is
+	\[
+	f_{X|Y}(x \given y) = \frac{f_{X,Y}(x, y)}{f_{Y}(y)}.
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	Conditioning on $Y = y$ slices the joint distribution at a fixed value of $Y$ and renormalizes. The conditional distribution $f_{X|Y}(\cdot \given y)$ is a valid PDF in its own right for each fixed $y$. The definition is structurally identical in the discrete and continuous cases: joint divided by marginal.
+\end{remarkenv}
+
+\section{Independence of Random Variables}
+
+\begin{definitionenv}[Independence]
+	Random variables $X$ and $Y$ are \textbf{independent} ($X \indep Y$) if, for all $x, y$,
+	\[
+	F_{X,Y}(x, y) = F_{X}(x) F_{Y}(y).
+	\]
+	Equivalently, for discrete r.v.s: $p_{X,Y}(x,y) = p_{X}(x) p_{Y}(y)$ for all $x, y$. For continuous r.v.s: $f_{X,Y}(x,y) = f_{X}(x) f_{Y}(y)$ for all $x, y$ (where all densities are continuous).
+\end{definitionenv}
+
+\begin{remarkenv}
+	When $X$ and $Y$ are independent, the conditional distribution equals the marginal: $f_{X|Y}(x \given y) = f_{X}(x)$. Knowing $Y$ tells you nothing about $X$. Also, independence implies that the joint density factorizes as the product of marginals — the joint distribution is completely determined by the marginals. This is a very strong condition.
+\end{remarkenv}
+
+\begin{propositionenv}
+	If $X \indep Y$, then $\E[XY] = \E[X] \E[Y]$ and $\Cov(X,Y) = 0$. The converse is false.
+\end{propositionenv}
+
+\section{2D LOTUS}
+
+\begin{theoremenv}[2D LOTUS]
+	For a function $g : \R^{2} \to \R$ and jointly distributed $X, Y$:
+	\begin{itemize}
+		\item (Discrete) $\E[g(X,Y)] = \sum_{x} \sum_{y} g(x,y) \, p_{X,Y}(x,y)$.
+		\item (Continuous) $\E[g(X,Y)] = \iint_{\R^{2}} g(x,y) \, f_{X,Y}(x,y) \dd x \dd y$.
+	\end{itemize}
+\end{theoremenv}
+
+\begin{remarkenv}
+	2D LOTUS lets us compute expectations of functions of two (or more) random variables without first finding the distribution of $g(X,Y)$. For sums: $\E[X+Y] = \E[X] + \E[Y]$ follows immediately — double sum/integral separates.
+\end{remarkenv}
+
+\section{Covariance and Correlation Revisited}
+
+\begin{propositionenv}
+	$\Cov(X, Y) = \E[XY] - \E[X]\E[Y]$.
+\end{propositionenv}
+
+\begin{propositionenv}[Bilinearity of Covariance]
+	\begin{enumerate}
+		\item $\Cov(X, X) = \Var(X)$.
+		\item $\Cov(X, Y) = \Cov(Y, X)$.
+		\item $\Cov(aX + bY, Z) = a \Cov(X, Z) + b \Cov(Y, Z)$.
+		\item $\Cov\left(\sum_{i=1}^{m} a_{i} X_{i}, \sum_{j=1}^{n} b_{j} Y_{j}\right) = \sum_{i=1}^{m} \sum_{j=1}^{n} a_{i} b_{j} \Cov(X_{i}, Y_{j})$.
+	\end{enumerate}
+\end{propositionenv}
+
+\begin{remarkenv}
+	Covariance captures only \textbf{linear} dependence. Two random variables can have zero covariance yet be strongly dependent. Example: $X \sim \Norm(0,1)$ and $Y = X^{2}$. Then $\Cov(X, Y) = \E[X^{3}] = 0$ (by symmetry of the Normal), yet $Y$ is perfectly determined by $X$.
+\end{remarkenv}
+
+\begin{propositionenv}[Variance of a Sum — General]
+	\[
+	\Var\left(\sum_{i=1}^{n} X_{i}\right) = \sum_{i=1}^{n} \Var(X_{i}) + 2 \sum_{i < j} \Cov(X_{i}, X_{j}).
+	\]
+\end{propositionenv}
+
+\begin{corollaryenv}
+	If $X_{1}, \ldots, X_{n}$ are independent, then $\Var(\sum X_{i}) = \sum \Var(X_{i})$, but if they are \textbf{pairwise uncorrelated} ($\Cov(X_{i}, X_{j}) = 0$ for all $i \neq j$), the variance of the sum still simplifies to the sum of the variances — independence is stronger than needed for this formula.
+\end{corollaryenv}
+
+\section{The Multinomial Distribution}
+
+\begin{definitionenv}[Multinomial Distribution]
+	Consider $n$ independent trials, each with $k$ possible outcomes with probabilities $p_{1}, \ldots, p_{k}$ (where $\sum_{j=1}^{k} p_{j} = 1$). Let $X_{j}$ be the number of trials resulting in outcome $j$. Then $(X_{1}, \ldots, X_{k}) \sim \Mult(n, p_{1}, \ldots, p_{k})$ has joint PMF
+	\[
+	\Pr(X_{1} = n_{1}, \ldots, X_{k} = n_{k}) = \frac{n!}{n_{1}! \, n_{2}! \cdots n_{k}!} \, p_{1}^{n_{1}} p_{2}^{n_{2}} \cdots p_{k}^{n_{k}},
+	\]
+	for nonnegative integers $n_{j}$ with $\sum_{j=1}^{k} n_{j} = n$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The multinomial coefficient $\frac{n!}{n_{1}! \cdots n_{k}!}$ counts the number of sequences with exactly $n_{j}$ outcomes of type $j$. Marginally, each $X_{j} \sim \Bin(n, p_{j})$. The $X_{j}$ are \textbf{dependent} — their sum is fixed at $n$, so knowing some $X_{j}$ constrains the others. In fact, $\Cov(X_{i}, X_{j}) = -n p_{i} p_{j}$ for $i \neq j$, reflecting the negative dependence induced by the fixed total.
+\end{remarkenv}
+
+\section{The Cauchy Distribution — A Cautionary Tale}
+
+\begin{definitionenv}[Cauchy Distribution]
+	The \textbf{Cauchy distribution} has PDF
+	\[
+	f_{X}(x) = \frac{1}{\pi (1 + x^{2})}, \quad x \in \R.
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	The Cauchy is the textbook example of a \textbf{distribution with no mean}. The integral $\int_{-\infty}^{\infty} |x| \cdot \frac{1}{\pi(1+x^{2})} \dd x$ diverges (it grows like $\log x$). The expectation $\E[X]$ is undefined — not infinite, but genuinely \emph{does not exist} because the positive and negative parts both diverge. This is not a mathematical curiosity; it means the Law of Large Numbers fails for the Cauchy: the sample mean $\bar{X}_{n}$ of i.i.d.\ Cauchy random variables does \emph{not} converge to any constant; it remains Cauchy distributed for all $n$.
+\end{remarkenv}
+
+\begin{propositionenv}[Cauchy Sum]
+	If $X_{1}, \ldots, X_{n} \iid \text{Cauchy}$, then $\bar{X}_{n} \sim \text{Cauchy}$ for every $n$. The sample mean of a million Cauchy observations has exactly the same distribution as a single observation — no amount of data reduces uncertainty.
+\end{propositionenv}
+
+\begin{remarkenv}
+	The Cauchy distribution shows why the assumption of finite variance (or finite mean) is not a technicality in the Central Limit Theorem and Law of Large Numbers — it is a genuine necessity. The Cauchy also arises naturally: the ratio $Z_{1}/Z_{2}$ of two independent standard Normals is Cauchy. And the Cauchy is itself a $t$-distribution with $1$ degree of freedom.
+\end{remarkenv}
+
+\section{Order Statistics}
+
+\begin{definitionenv}[Order Statistics]
+	For i.i.d.\ continuous random variables $X_{1}, \ldots, X_{n}$ with PDF $f$ and CDF $F$, the \textbf{order statistics} $X_{(1)} \leq X_{(2)} \leq \cdots \leq X_{(n)}$ are the sorted values. The PDF of the $j$th order statistic is
+	\[
+	f_{X_{(j)}}(x) = n \binom{n-1}{j-1} f(x) F(x)^{j-1} (1 - F(x))^{n-j}.
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	The story: for $X_{(j)}$ to be near $x$, we need $j-1$ observations below $x$, one observation at $x$ (with density $f(x)$), and $n-j$ observations above $x$. The multinomial coefficient $n \binom{n-1}{j-1}$ counts the number of ways to assign which observation falls into each category. This is a continuous analogue of the Binomial story.
+\end{remarkenv}
+
+\section{The Multivariate Normal}
+
+\begin{definitionenv}[Bivariate Normal]
+	$(X, Y)$ has a \textbf{bivariate Normal distribution} if their joint PDF is of the form
+	\[
+	f_{X,Y}(x,y) = \frac{1}{2\pi \sigma_{X} \sigma_{Y} \sqrt{1-\rho^{2}}}
+	\exp\!\left(-\frac{1}{2(1-\rho^{2})} \left[\frac{(x-\mu_{X})^{2}}{\sigma_{X}^{2}}
+	+ \frac{(y-\mu_{Y})^{2}}{\sigma_{Y}^{2}} - \frac{2\rho (x-\mu_{X})(y-\mu_{Y})}{\sigma_{X} \sigma_{Y}}\right]\right),
+	\]
+	where $\rho = \Corr(X, Y) \in (-1, 1)$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	For the bivariate Normal, zero correlation \emph{does} imply independence — a rare exception to the general rule. If $\rho = 0$, the joint density factorizes: $f_{X,Y}(x,y) = f_{X}(x) f_{Y}(y)$, so $X \indep Y$. Moreover, the conditional distribution $Y \given X = x$ is $\Norm(\mu_{Y} + \rho \frac{\sigma_{Y}}{\sigma_{X}}(x - \mu_{X}),\, \sigma_{Y}^{2}(1-\rho^{2}))$ — a Normal whose mean is a linear function of $x$ and whose variance is reduced by the factor $(1-\rho^{2})$.
+\end{remarkenv}
+
+\section{Looking Ahead}
+
+\begin{remarkenv}
+	With joint distributions in hand, the next natural questions are:
+	\begin{itemize}
+		\item \textbf{Transformations}: If we have a function $(U, V) = g(X, Y)$, what is the joint distribution of $(U, V)$? (Chapter~8)
+		\item \textbf{Conditional expectation}: What is the best predictor of $Y$ given $X = x$? (Chapter~9)
+		\item \textbf{Limit theorems}: As $n \to \infty$, what universal patterns emerge from sums of i.i.d.\ random variables? (Chapter~10)
+	\end{itemize}
+\end{remarkenv}

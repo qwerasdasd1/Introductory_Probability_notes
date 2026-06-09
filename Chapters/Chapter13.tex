@@ -1,0 +1,150 @@
+\chapter{Poisson Processes}
+
+The Poisson process is the continuous-time analogue of a sequence of independent Bernoulli trials. It is the fundamental model for events that occur randomly in time — radioactive decay, customer arrivals, traffic accidents, photon detection — and it combines the Poisson, Exponential, and Gamma distributions into a single coherent stochastic process.
+
+\section{Definition and Characterizations}
+
+\begin{definitionenv}[Poisson Process — Counting Process Definition]
+	A \textbf{Poisson process} with rate $\lambda > 0$ is a continuous-time stochastic process $\{N_{t} : t \geq 0\}$ satisfying:
+	\begin{enumerate}
+		\item $N_{0} = 0$ (no arrivals at time zero).
+		\item \textbf{Independent increments}: For $0 < t_{1} < t_{2} < \cdots < t_{k}$, the random variables $N_{t_{1}}, N_{t_{2}} - N_{t_{1}}, \ldots, N_{t_{k}} - N_{t_{k-1}}$ are independent.
+		\item \textbf{Stationary increments}: The distribution of $N_{t+s} - N_{t}$ depends only on $s$, not on $t$.
+		\item \textbf{Poisson counts}: $N_{t} \sim \Pois(\lambda t)$ for all $t > 0$.
+	\end{enumerate}
+\end{definitionenv}
+
+\begin{remarkenv}
+	The definition packs a lot into four axioms. From these, one can derive all the properties that make Poisson processes tractable. There are several equivalent characterizations — each illuminating a different facet:
+	\begin{itemize}
+		\item The \textbf{inter-arrival time} characterization: $T_{1}, T_{2}, \ldots \iid \ExpDist(\lambda)$.
+		\item The \textbf{infinitesimal} characterization: in a short interval $\Delta t$, exactly one arrival occurs with probability $\approx \lambda \Delta t$, and multiple arrivals have probability $o(\Delta t)$.
+	\end{itemize}
+	Each is useful in different contexts.
+\end{remarkenv}
+
+\section{Inter-Arrival Times and Arrival Times}
+
+\begin{theoremenv}[Inter-Arrival Times are Exponential]
+	In a Poisson process of rate $\lambda$, let $T_{1}$ be the time of the first arrival, and for $n \geq 2$, let $T_{n}$ be the time between the $(n-1)$st and $n$th arrivals. Then $T_{1}, T_{2}, \ldots \iid \ExpDist(\lambda)$.
+\end{theoremenv}
+
+\begin{proofenv}
+	$\Pr(T_{1} > t) = \Pr(N_{t} = 0) = e^{-\lambda t}$, so $T_{1} \sim \ExpDist(\lambda)$. For $T_{2}$, condition on $T_{1}$:
+	\[
+	\Pr(T_{2} > t \given T_{1} = s) = \Pr(N_{t+s} - N_{s} = 0) = e^{-\lambda t},
+	\]
+	by stationary independent increments. Hence $T_{2} \sim \ExpDist(\lambda)$ and $T_{2} \indep T_{1}$. The argument extends to all $T_{n}$ by induction.
+\end{proofenv}
+
+\begin{corollaryenv}
+	The $n$th arrival time $S_{n} = T_{1} + \cdots + T_{n} \sim \GammaDist(n, \lambda)$, with PDF
+	\[
+	f_{S_{n}}(t) = \frac{\lambda^{n}}{\Gamma(n)} t^{n-1} e^{-\lambda t}, \quad t > 0.
+	\]
+\end{corollaryenv}
+
+\begin{remarkenv}
+	The duality between Poisson counts and Gamma arrival times is one of the most elegant relationships in probability:
+	\[
+	N_{t} \geq n \iff S_{n} \leq t.
+	\]
+	The $n$th arrival occurs before time $t$ if and only if there are at least $n$ arrivals by time $t$. This identity connects the Poisson CDF (sum of Poisson PMF) to the Gamma CDF, and is the basis for many Poisson process calculations.
+\end{remarkenv}
+
+\section{Conditional Uniformity of Arrival Times}
+
+\begin{theoremenv}[Conditional Distribution of Arrival Times]
+	Given that $N_{t} = n$, the $n$ arrival times $S_{1}, S_{2}, \ldots, S_{n}$ (unordered) are distributed as $n$ i.i.d.\ $\Unif(0, t)$ random variables, sorted in increasing order.
+\end{theoremenv}
+
+\begin{remarkenv}
+	This is the continuous analogue of the fact that, conditional on $n$ successes in $N$ Bernoulli trials, the positions of the successes are uniformly distributed among the $\binom{N}{n}$ subsets. Given that $n$ events occurred in $[0, t]$, each event is equally likely to have occurred at any moment — there is no clustering or avoidance. This property is unique to the homogeneous Poisson process and is the basis for testing whether a point pattern is Poisson: if the events are uniformly distributed in time (conditional on the count), the Poisson assumption is plausible.
+\end{remarkenv}
+
+\section{Superposition and Thinning}
+
+\begin{theoremenv}[Superposition]
+	Let $\{N_{t}^{(1)}\}$ and $\{N_{t}^{(2)}\}$ be independent Poisson processes with rates $\lambda_{1}$ and $\lambda_{2}$. Then the \textbf{superposed} process $N_{t} = N_{t}^{(1)} + N_{t}^{(2)}$ is a Poisson process with rate $\lambda_{1} + \lambda_{2}$.
+\end{theoremenv}
+
+\begin{proofenv}
+	By the independent increments and Poisson count axioms: $N_{t} \sim \Pois((\lambda_{1} + \lambda_{2})t)$ (sum of independent Poissons), and increments are independent because each component has independent increments and the processes are independent.
+\end{proofenv}
+
+\begin{remarkenv}
+	Superposition explains why Poisson processes arise naturally: if many independent sparse sources each generate events at low rates, their aggregate is approximately Poisson (by the Poisson limit of Binomials). This is why the number of phone calls arriving at an exchange, or the number of particles detected by a Geiger counter, follows a Poisson distribution — each potential caller or particle source is a low-probability independent event generator.
+\end{remarkenv}
+
+\begin{theoremenv}[Thinning / Colouring]
+	Let $\{N_{t}\}$ be a Poisson process of rate $\lambda$. Independently colour each arrival red with probability $p$ and blue with probability $1-p$. Then:
+	\begin{itemize}
+		\item The red arrivals form a Poisson process of rate $\lambda p$.
+		\item The blue arrivals form a Poisson process of rate $\lambda (1-p)$.
+		\item The red and blue processes are \textbf{independent}.
+	\end{itemize}
+\end{theoremenv}
+
+\begin{remarkenv}
+	Thinning is the reverse of superposition. The independence of the thinned processes is remarkable and not obvious — the original events are ``split'' by an independent coin flip, and the resulting sub-processes are completely independent of each other. This property is again unique to the Poisson process among renewal processes.
+\end{remarkenv}
+
+\section{Non-Homogeneous Poisson Processes}
+
+\begin{definitionenv}[Non-Homogeneous Poisson Process]
+	A \textbf{non-homogeneous Poisson process} (NHPP) with rate function $\lambda(t) \geq 0$ satisfies the independent increments property, and
+	\[
+	N_{t} - N_{s} \sim \Pois\!\left(\int_{s}^{t} \lambda(u) \dd u\right), \quad 0 \leq s < t.
+	\]
+	The \textbf{mean function} is $m(t) = \int_{0}^{t} \lambda(u) \dd u = \E[N_{t}]$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The NHPP relaxes the stationary increments assumption: the rate can vary with time. This makes it suitable for modeling phenomena with time-varying intensity — call center arrivals (peaks during business hours), disease incidence (seasonal patterns), or website traffic (daily cycles).
+
+	The NHPP can be obtained from a homogeneous Poisson process of rate $1$ by a time change $t \mapsto m(t)$. If $\{M_{u}\}$ is a rate-$1$ Poisson process, then $N_{t} = M_{m(t)}$ is an NHPP with mean function $m(t)$. This \textbf{time transformation} technique is useful for simulation.
+\end{remarkenv}
+
+\section{Compound Poisson Processes}
+
+\begin{definitionenv}[Compound Poisson Process]
+	Let $\{N_{t}\}$ be a Poisson process of rate $\lambda$, and let $Y_{1}, Y_{2}, \ldots$ be i.i.d.\ random variables independent of $\{N_{t}\}$, with mean $\mu_{Y}$ and variance $\sigma_{Y}^{2}$. The \textbf{compound Poisson process} is
+	\[
+	S_{t} = \sum_{i=1}^{N_{t}} Y_{i}, \quad t \geq 0,
+	\]
+	with $S_{t} = 0$ when $N_{t} = 0$.
+\end{definitionenv}
+
+\begin{propositionenv}[Moments of Compound Poisson]
+	$\E[S_{t}] = \E[N_{t}] \E[Y_{1}] = \lambda t \, \mu_{Y}$ (by Wald's equation). $\Var(S_{t}) = \lambda t \, \E[Y_{1}^{2}] = \lambda t (\sigma_{Y}^{2} + \mu_{Y}^{2})$.
+\end{propositionenv}
+
+\begin{exampleenv}[Insurance Claims]
+	An insurance company receives claims according to a Poisson process with rate $\lambda = 10$ per day. Each claim amount is i.i.d.\ $\GammaDist(2, 1/1000)$ (mean $\$2000$, variance $2 \times 10^{6}$). The total claim amount by day $30$ is $S_{30}$, with
+	\[
+	\E[S_{30}] = 10 \cdot 30 \cdot 2000 = \$600{,}000, \qquad
+	\SD(S_{30}) = \sqrt{10 \cdot 30 \cdot 6 \times 10^{6}} \approx \$42{,}426.
+	\]
+\end{exampleenv}
+
+\section{Connections and Synthesis}
+
+\begin{remarkenv}
+	The Poisson process is the central object of continuous-time stochastic processes, and its connections radiate in every direction:
+
+	\begin{center}
+	\begin{tabular}{c|c}
+		\textbf{Property} & \textbf{Related Distribution} \\
+		\hline
+		Count in time $t$ & $\Pois(\lambda t)$ \\
+		Time between arrivals & $\ExpDist(\lambda)$ (memoryless) \\
+		Time until $n$th arrival & $\GammaDist(n, \lambda)$ \\
+		Conditional arrival times & $\Unif(0, t)$, i.i.d.\ (ordered) \\
+		Thinned sub-processes & Independent Poisson processes \\
+		Superposed processes & Poisson($\sum \lambda_{i}$) \\
+		Random sum of i.i.d.\ & Compound Poisson \\
+	\end{tabular}
+	\end{center}
+
+	The Poisson process stands alongside Brownian motion as one of the two pillars of continuous-time stochastic process theory. While Brownian motion models continuous fluctuations (the limit of random walks), the Poisson process models discrete jumps occurring at random times. Together, they form the building blocks of L\'evy processes and stochastic calculus.
+\end{remarkenv}

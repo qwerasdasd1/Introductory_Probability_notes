@@ -1,0 +1,241 @@
+\chapter{Expectation}
+
+Expectation is the probability-weighted average — the center of mass of a distribution. Along with conditioning, it is one of the two indispensable tools of probability theory. The true power of expectation emerges not from its definition but from its properties: linearity and LOTUS.
+
+\section{Definition of Expectation}
+
+\begin{definitionenv}[Expectation of a Discrete Random Variable]
+	The \textbf{expectation} (or expected value) of a discrete random variable $X$ with PMF $p_{X}$ is
+	\[
+	\E[X] = \sum_{x} x \, p_{X}(x) = \sum_{x} x \, \Pr(X = x),
+	\]
+	provided the sum converges absolutely ($\sum_{x} |x| p_{X}(x) < \infty$). If it does not, the expectation is undefined.
+\end{definitionenv}
+
+\begin{remarkenv}
+	Expectation is a weighted average of the possible values of $X$, with weights given by their probabilities. It is \textbf{not} necessarily a value that $X$ can actually take. The expected value of a die roll is $3.5$, but a die never shows $3.5$. Think of $\E[X]$ as the long-run average if the experiment were repeated many times independently — this is the Law of Large Numbers, which we formalize in Chapter~10.
+\end{remarkenv}
+
+\begin{exampleenv}
+	\begin{itemize}
+		\item If $X \sim \Bern(p)$, then $\E[X] = 1 \cdot p + 0 \cdot (1-p) = p$. For a fair coin, the expected number of heads in one toss is $1/2$.
+		\item If $X \sim \Bin(n, p)$, we could compute $\E[X]$ by summing $k \binom{n}{k} p^{k} (1-p)^{n-k}$ — but this is painful. Linearity of expectation (below) gives a far easier answer.
+	\end{itemize}
+\end{exampleenv}
+
+\section{Linearity of Expectation}
+
+\begin{theoremenv}[Linearity of Expectation]
+	For any random variables $X$ and $Y$ (discrete, on the same sample space) and constants $a, b \in \R$,
+	\[
+	\E[aX + bY] = a\E[X] + b\E[Y].
+	\]
+	No independence is required.
+\end{theoremenv}
+
+\begin{proofenv}
+	By definition,
+	\[
+	\E[aX + bY] = \sum_{s \in S} (aX(s) + bY(s)) \Pr(\{s\}) = a \sum_{s} X(s) \Pr(\{s\}) + b \sum_{s} Y(s) \Pr(\{s\}) = a\E[X] + b\E[Y].
+	\]
+	The key is that expectation is a sum over \textbf{outcomes} $s \in S$, not over values of $X$ — this avoids any dependence between $X$ and $Y$.
+\end{proofenv}
+
+\begin{remarkenv}
+	Linearity is the single most useful fact about expectation. It holds regardless of the dependence structure between $X$ and $Y$ — even if $X$ and $Y$ are perfectly correlated, the expectation of the sum is the sum of the expectations. This is genuinely surprising and enormously powerful. By contrast, $\Var(X+Y) \neq \Var(X) + \Var(Y)$ in general; variance is not linear.
+\end{remarkenv}
+
+\begin{exampleenv}[Binomial Expectation via Linearity]
+	Let $X \sim \Bin(n, p)$. Write $X = \sum_{j=1}^{n} \ind_{j}$, where $\ind_{j}$ is the indicator of success on the $j$th trial: $\ind_{j} \sim \Bern(p)$. Then
+	\[
+	\E[X] = \E\left[\sum_{j=1}^{n} \ind_{j}\right] = \sum_{j=1}^{n} \E[\ind_{j}] = \sum_{j=1}^{n} p = np.
+	\]
+	Contrast this one-line proof with the algebraic sum required by the direct definition. The indicator method replaces brute-force algebra with a story.
+\end{exampleenv}
+
+\begin{exampleenv}[Hypergeometric Expectation]
+	Let $X \sim \HGeom(w, b, n)$. Label the white balls $1, \ldots, w$ and let $\ind_{j}$ indicate that the $j$th white ball is drawn. By symmetry, $\E[\ind_{j}] = n/(w+b)$ — each of the $n$ draws is equally likely to pick any ball. Then
+	\[
+	\E[X] = \sum_{j=1}^{w} \E[\ind_{j}] = \frac{nw}{w+b}.
+	\]
+	The dependence between draws does not affect the expectation, only the variance.
+\end{exampleenv}
+
+\section{The Law of the Unconscious Statistician (LOTUS)}
+
+\begin{theoremenv}[LOTUS — Discrete Case]
+	If $X$ is a discrete random variable with PMF $p_{X}$, and $g : \R \to \R$ is any function, then
+	\[
+	\E[g(X)] = \sum_{x} g(x) \, p_{X}(x),
+	\]
+	provided the sum converges absolutely.
+\end{theoremenv}
+
+\begin{remarkenv}
+	The ``unconscious'' aspect: to compute $\E[g(X)]$, you do \textbf{not} need to find the distribution of $Y = g(X)$ first. You simply plug $g(X)$ directly into the PMF of $X$. The theorem is not obvious — it requires proof, but the intuition is that $\E[g(X)] = \sum_{s} g(X(s)) \Pr(\{s\})$, and collecting terms by the value $X(s) = x$ yields the formula.
+
+	LOTUS extends to multiple variables: $\E[g(X,Y)] = \sum_{x,y} g(x,y) \, \Pr(X=x, Y=y)$.
+\end{remarkenv}
+
+\section{Variance and Standard Deviation}
+
+\begin{definitionenv}[Variance and Standard Deviation]
+	The \textbf{variance} of $X$ is
+	\[
+	\Var(X) = \E[(X - \E[X])^{2}].
+	\]
+	The \textbf{standard deviation} is $\SD(X) = \sqrt{\Var(X)}$, which has the same units as $X$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	Variance measures the average squared deviation from the mean — the spread of the distribution. Squaring ensures that deviations in both directions are penalized equally, and it makes the math tractable. The standard deviation restores the original units, making it more interpretable.
+\end{remarkenv}
+
+\begin{propositionenv}
+	$\Var(X) = \E[X^{2}] - (\E[X])^{2}$.
+\end{propositionenv}
+
+\begin{proofenv}
+	$\Var(X) = \E[(X - \E[X])^{2}] = \E[X^{2} - 2X\E[X] + (\E[X])^{2}] = \E[X^{2}] - 2(\E[X])^{2} + (\E[X])^{2} = \E[X^{2}] - (\E[X])^{2}$, by linearity of expectation (noting $\E[X]$ is a constant).
+\end{proofenv}
+
+\begin{propositionenv}[Properties of Variance]
+	For constants $a, b \in \R$:
+	\begin{enumerate}
+		\item $\Var(aX + b) = a^{2} \Var(X)$. (The constant shift $b$ does not affect spread; the scale $a$ does, squared.)
+		\item If $X$ and $Y$ are independent, then $\Var(X + Y) = \Var(X) + \Var(Y)$.
+		\item In general, $\Var(X + Y) = \Var(X) + \Var(Y) + 2 \Cov(X, Y)$.
+	\end{enumerate}
+\end{propositionenv}
+
+\begin{exampleenv}[Binomial Variance]
+	For $X \sim \Bin(n, p)$, write $X = \sum_{j=1}^{n} \ind_{j}$ with $\ind_{j} \iid \Bern(p)$. Then $\Var(\ind_{j}) = p(1-p)$. Since the $\ind_{j}$ are independent,
+	\[
+	\Var(X) = \sum_{j=1}^{n} \Var(\ind_{j}) = np(1-p).
+	\]
+	For $p = 1/2$, the variance is $n/4$ — the maximum possible variance for a binomial, since $p$ near $0$ or $1$ forces most trials to the same outcome.
+\end{exampleenv}
+
+\section{The Poisson Distribution}
+
+\begin{definitionenv}[Poisson Distribution]
+	A random variable $X$ has the \textbf{Poisson distribution} with parameter $\lambda > 0$, denoted $X \sim \Pois(\lambda)$, if
+	\[
+	\Pr(X = k) = \frac{e^{-\lambda} \lambda^{k}}{k!}, \quad k = 0, 1, 2, \ldots
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	The Poisson distribution arises naturally as the \textbf{limit of Binomials}: if $n \to \infty$, $p \to 0$, with $np \to \lambda$, then $\Bin(n, p) \approx \Pois(\lambda)$. It models the number of ``rare events'' occurring in a fixed interval — radioactive decays, traffic accidents, typos per page, etc. The parameter $\lambda$ is the \textbf{rate}: the expected number of occurrences.
+
+	This connection to the Binomial is formalized in the \textbf{Poisson approximation} (or ``Law of Rare Events''):
+	\[
+	\binom{n}{k} p^{k} (1-p)^{n-k} \xrightarrow[n \to \infty,\, np \to \lambda]{} \frac{e^{-\lambda} \lambda^{k}}{k!}.
+	\]
+\end{remarkenv}
+
+\begin{propositionenv}[Poisson Expectation and Variance]
+	If $X \sim \Pois(\lambda)$, then $\E[X] = \lambda$ and $\Var(X) = \lambda$.
+\end{propositionenv}
+
+\begin{proofenv}[Expectation]
+	\[
+	\E[X] = \sum_{k=0}^{\infty} k \frac{e^{-\lambda} \lambda^{k}}{k!}
+	= e^{-\lambda} \sum_{k=1}^{\infty} \frac{\lambda^{k}}{(k-1)!}
+	= \lambda e^{-\lambda} \sum_{j=0}^{\infty} \frac{\lambda^{j}}{j!}
+	= \lambda e^{-\lambda} e^{\lambda} = \lambda.
+	\]
+\end{proofenv}
+
+\begin{propositionenv}[Sum of Independent Poissons]
+	If $X \sim \Pois(\lambda_{1})$, $Y \sim \Pois(\lambda_{2})$, and $X \indep Y$, then $X + Y \sim \Pois(\lambda_{1} + \lambda_{2})$.
+\end{propositionenv}
+
+\begin{proofenv}[Story proof]
+	A Poisson counts the number of events in a unit interval with rate $\lambda$. By independence, the combined process has rate $\lambda_{1} + \lambda_{2}$, so the total count is $\Pois(\lambda_{1} + \lambda_{2})$.
+\end{proofenv}
+
+\section{Indicator Random Variables — The Fundamental Bridge}
+
+\begin{remarkenv}
+	An \textbf{indicator random variable} $\ind_{A}$ for an event $A$ is
+	\[
+	\ind_{A} = \begin{cases} 1 & \text{if $A$ occurs}, \\ 0 & \text{otherwise}. \end{cases}
+	\]
+	Then $\E[\ind_{A}] = \Pr(A)$. This elementary identity — the \textbf{fundamental bridge} between expectation and probability — is the basis of the indicator method. It converts any probability problem into an expectation problem, letting linearity do the heavy lifting.
+
+	The indicator method pattern:
+	\begin{enumerate}
+		\item Express the random variable of interest as a sum of indicators: $X = \sum_{j} \ind_{A_{j}}$.
+		\item Apply linearity: $\E[X] = \sum_{j} \E[\ind_{A_{j}}] = \sum_{j} \Pr(A_{j})$.
+		\item Compute $\Pr(A_{j})$ by symmetry or conditioning — often far easier than the original problem.
+	\end{enumerate}
+\end{remarkenv}
+
+\begin{exampleenv}[Expected Number of Fixed Points]
+	A random permutation of $\{1, \ldots, n\}$ has $\ind_{j}$ as the indicator that $j$ is a fixed point. Then $\E[\ind_{j}] = \Pr(j \text{ stays at position } j) = 1/n$. By linearity,
+	\[
+	\E[\text{number of fixed points}] = \sum_{j=1}^{n} \E[\ind_{j}] = n \cdot \frac{1}{n} = 1.
+	\]
+	On average, exactly one element stays fixed, regardless of $n$.
+\end{exampleenv}
+
+\section{Covariance and Correlation}
+
+\begin{definitionenv}[Covariance]
+	The \textbf{covariance} between $X$ and $Y$ is
+	\[
+	\Cov(X, Y) = \E[(X - \E[X])(Y - \E[Y])].
+	\]
+	Equivalently, $\Cov(X, Y) = \E[XY] - \E[X]\E[Y]$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	Covariance measures the \textbf{direction} of the linear relationship between $X$ and $Y$:
+	\begin{itemize}
+		\item $\Cov(X, Y) > 0$: $X$ and $Y$ tend to be on the same side of their means (positive association).
+		\item $\Cov(X, Y) < 0$: they tend to be on opposite sides (negative association).
+		\item $\Cov(X, Y) = 0$: no linear relationship (but $X$ and $Y$ may still be dependent — e.g., $Y = X^{2}$).
+	\end{itemize}
+	If $X \indep Y$, then $\Cov(X, Y) = 0$. The converse is false in general.
+\end{remarkenv}
+
+\begin{definitionenv}[Correlation]
+	The \textbf{correlation coefficient} is
+	\[
+	\Corr(X, Y) = \frac{\Cov(X, Y)}{\SD(X) \, \SD(Y)} \in [-1, 1],
+	\]
+	provided $\SD(X), \SD(Y) > 0$. Correlation is unitless and always lies in $[-1, 1]$.
+\end{definitionenv}
+
+\begin{propositionenv}[Bilinearity of Covariance]
+	\begin{enumerate}
+		\item $\Cov(aX + b, cY + d) = ac \, \Cov(X, Y)$.
+		\item $\Cov\left(\sum_{i=1}^{m} X_{i}, \sum_{j=1}^{n} Y_{j}\right) = \sum_{i=1}^{m} \sum_{j=1}^{n} \Cov(X_{i}, Y_{j})$.
+	\end{enumerate}
+\end{propositionenv}
+
+\begin{corollaryenv}
+	$\Var\left(\sum_{i=1}^{n} X_{i}\right) = \sum_{i=1}^{n} \Var(X_{i}) + 2 \sum_{i < j} \Cov(X_{i}, X_{j})$.
+\end{corollaryenv}
+
+\begin{exampleenv}[Hypergeometric Variance]
+	For $X \sim \HGeom(w, b, n)$, write $X = \sum_{j=1}^{w} \ind_{j}$ where $\ind_{j}$ indicates the $j$th white ball is drawn. Then $\Var(\ind_{j}) = \frac{n}{N}(1 - \frac{n}{N})$ where $N = w+b$. For $i \neq j$, $\Cov(\ind_{i}, \ind_{j})$ is negative: drawing one white ball reduces the chance of drawing another. Computing explicitly yields
+	\[
+	\Var(X) = \frac{N-n}{N-1} \cdot n \cdot \frac{w}{N} \cdot \left(1 - \frac{w}{N}\right),
+	\]
+	where the factor $\frac{N-n}{N-1}$ is the \textbf{finite population correction} — it approaches $1$ as $N \to \infty$, recovering the binomial variance.
+\end{exampleenv}
+
+\section{Distributional Connections: A Preview}
+
+\begin{remarkenv}
+	One of the most satisfying aspects of probability theory is the web of relationships connecting named distributions. Several of these have already appeared:
+	\begin{itemize}
+		\item $\Bern(p)$ is the building block: $\Bin(n,p)$ is the sum of $n$ independent $\Bern(p)$.
+		\item $\HGeom(w, b, n) \to \Bin(n, p)$ as $(w+b) \to \infty$ with $w/(w+b) \to p$.
+		\item $\Bin(n, p) \to \Pois(\lambda)$ as $n \to \infty$, $p \to 0$, $np \to \lambda$.
+		\item $\Geom(p)$ is the waiting time for the first success; $\NBin(r, p)$ is the sum of $r$ independent $\Geom(p)$.
+	\end{itemize}
+	In subsequent chapters, we will add continuous distributions to this network and discover deeper connections through conditioning and transformations.
+\end{remarkenv}

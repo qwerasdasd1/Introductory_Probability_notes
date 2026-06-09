@@ -1,0 +1,175 @@
+\chapter{Transformations}
+
+Given a random variable (or vector) $X$ with a known distribution, what is the distribution of $Y = g(X)$? The transformation problem is central to applied probability — it is how we model derived quantities from primary measurements, and it underlies simulation, statistical inference, and much more.
+
+\section{Change of Variables (Univariate)}
+
+\begin{theoremenv}[Change of Variables — One Dimension]
+	Let $X$ be a continuous random variable with PDF $f_{X}$, and let $g$ be a differentiable, strictly monotone function on the support of $X$. Then $Y = g(X)$ has PDF
+	\[
+	f_{Y}(y) = f_{X}\bigl(g^{-1}(y)\bigr) \cdot \left|\frac{\dd}{\dd y} g^{-1}(y)\right|,
+	\]
+	for $y$ in the range of $g$, and $0$ otherwise.
+\end{theoremenv}
+
+\begin{proofenv}[Heuristic]
+	By the CDF method: $F_{Y}(y) = \Pr(g(X) \leq y)$. If $g$ is strictly increasing, $g(X) \leq y \iff X \leq g^{-1}(y)$, so $F_{Y}(y) = F_{X}(g^{-1}(y))$. Differentiating: $f_{Y}(y) = f_{X}(g^{-1}(y)) \cdot \frac{\dd}{\dd y} g^{-1}(y)$. If $g$ is decreasing, the inequality reverses, introducing a negative sign — the absolute value handles both cases uniformly.
+\end{proofenv}
+
+\begin{remarkenv}
+	An intuitive way to remember: $f_{Y}(y) \cdot |\dd y| = f_{X}(x) \cdot |\dd x|$. Probability mass is preserved under transformation — the Jacobian factor $|\dd x / \dd y|$ accounts for the stretching or compressing of the space.
+\end{remarkenv}
+
+\begin{exampleenv}[Log-Normal Distribution]
+	Let $X \sim \Norm(0,1)$ and $Y = e^{X}$. Then $g^{-1}(y) = \log y$, with derivative $1/y$. Hence
+	\[
+	f_{Y}(y) = \frac{1}{\sqrt{2\pi}} e^{-(\log y)^{2}/2} \cdot \frac{1}{y}, \quad y > 0.
+	\]
+	This is the \textbf{Log-Normal} distribution. It models quantities that are products of many independent positive factors (by the CLT in the log domain).
+\end{exampleenv}
+
+\begin{exampleenv}[Exponential from Uniform]
+	Let $U \sim \Unif(0,1)$ and $Y = -\frac{1}{\lambda} \log U$. Then $g^{-1}(y) = e^{-\lambda y}$, with derivative $-\lambda e^{-\lambda y}$. Hence
+	\[
+	f_{Y}(y) = 1 \cdot |-\lambda e^{-\lambda y}| = \lambda e^{-\lambda y}, \quad y > 0,
+	\]
+	so $Y \sim \ExpDist(\lambda)$. This is the basis of simulating Exponential random variables from uniform random numbers.
+\end{exampleenv}
+
+\section{Change of Variables (Multivariate)}
+
+\begin{theoremenv}[Change of Variables — Multivariate]
+	Let $\mathbf{X} = (X_{1}, \ldots, X_{n})$ be jointly continuous with joint PDF $f_{\mathbf{X}}$, and let $\mathbf{Y} = \mathbf{g}(\mathbf{X})$ where $\mathbf{g} : \R^{n} \to \R^{n}$ is a one-to-one differentiable transformation. Then the joint PDF of $\mathbf{Y}$ is
+	\[
+	f_{\mathbf{Y}}(\mathbf{y}) = f_{\mathbf{X}}\bigl(\mathbf{g}^{-1}(\mathbf{y})\bigr) \cdot \left|\det \frac{\partial (x_{1}, \ldots, x_{n})}{\partial (y_{1}, \ldots, y_{n})}\right|,
+	\]
+	where the determinant is the \textbf{Jacobian} of the inverse transformation.
+\end{theoremenv}
+
+\begin{remarkenv}
+	The multivariate change-of-variables formula is the continuous analogue of summing over pre-images in the discrete case. The Jacobian determinant $|\det J|$ is the volume stretching factor: a unit $n$-cube in $\mathbf{y}$-space maps to a parallelepiped of volume $|\det J^{-1}|$ in $\mathbf{x}$-space.
+\end{remarkenv}
+
+\begin{exampleenv}[Box–Muller Transform]
+	Let $U, V \iid \Unif(0,1)$. Define
+	\[
+	Z_{1} = \sqrt{-2 \log U} \cos(2\pi V), \qquad Z_{2} = \sqrt{-2 \log U} \sin(2\pi V).
+	\]
+	Then $Z_{1}, Z_{2} \iid \Norm(0, 1)$. This celebrated result — the Box–Muller transform — generates two independent standard Normals from two independent uniform random numbers. The proof uses the bivariate change-of-variables formula with polar coordinates: $(Z_{1}, Z_{2}) \mapsto (R, \Theta)$ where $R^{2} = Z_{1}^{2} + Z_{2}^{2} \sim \ExpDist(1/2)$ (equivalently, $\chi^{2}_{2}$) and $\Theta \sim \Unif(0, 2\pi)$, independent.
+\end{exampleenv}
+
+\section{Convolution}
+
+\begin{definitionenv}[Convolution — Discrete]
+	If $X$ and $Y$ are independent discrete random variables with PMFs $p_{X}$ and $p_{Y}$, then the PMF of $T = X + Y$ is the \textbf{convolution}:
+	\[
+	p_{T}(t) = \sum_{x} p_{X}(x) \, p_{Y}(t - x) = \sum_{y} p_{X}(t - y) \, p_{Y}(y).
+	\]
+\end{definitionenv}
+
+\begin{definitionenv}[Convolution — Continuous]
+	If $X$ and $Y$ are independent continuous random variables with PDFs $f_{X}$ and $f_{Y}$, then $T = X + Y$ has PDF
+	\[
+	f_{T}(t) = \int_{-\infty}^{\infty} f_{X}(x) \, f_{Y}(t - x) \dd x.
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	Convolution expresses the probabilistic content of addition: to get $X + Y = t$, we sum over all ways to split $t$ into $X = x$ and $Y = t - x$. The sum (or integral) of the product reflects independence.
+
+	While MGFs often give a cleaner route to the distribution of a sum, convolution remains essential when MGFs do not exist or when explicit PDF calculations are needed.
+\end{remarkenv}
+
+\section{The Chi-Square, $t$, and $F$ Distributions}
+
+These three distributions arise naturally from transformations of Normal random variables and are the foundation of classical statistical inference.
+
+\begin{definitionenv}[Chi-Square Distribution]
+	Let $Z_{1}, \ldots, Z_{n} \iid \Norm(0, 1)$. Then $V = \sum_{i=1}^{n} Z_{i}^{2}$ has the \textbf{Chi-Square distribution} with $n$ degrees of freedom, denoted $V \sim \chi^{2}_{n}$. Its PDF is
+	\[
+	f_{V}(v) = \frac{1}{2^{n/2} \Gamma(n/2)} v^{n/2 - 1} e^{-v/2}, \quad v > 0.
+	\]
+	$\E[V] = n$, $\Var(V) = 2n$. This is a special case of the Gamma: $\chi^{2}_{n} = \GammaDist(n/2, 1/2)$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The sum of squared independent standard Normals appears everywhere: sample variance, goodness-of-fit tests, and the asymptotic distribution of likelihood ratio statistics. The $\chi^{2}_{1}$ is the square of a single standard Normal.
+\end{remarkenv}
+
+\begin{definitionenv}[Student's $t$-Distribution]
+	Let $Z \sim \Norm(0, 1)$ and $V \sim \chi^{2}_{n}$ be independent. Then
+	\[
+	T = \frac{Z}{\sqrt{V / n}}
+	\]
+	has \textbf{Student's $t$-distribution} with $n$ degrees of freedom. Its PDF is symmetric and bell-shaped, with heavier tails than the Normal. As $n \to \infty$, $t_{n} \to \Norm(0, 1)$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The $t$-distribution models the sample mean divided by the sample standard deviation when the data are Normal with unknown variance. The heavier tails reflect the extra uncertainty from estimating $\sigma$. William Gosset published it under the pseudonym ``Student'' because Guinness Brewery forbade employees from publishing under their own names.
+\end{remarkenv}
+
+\begin{definitionenv}[$F$-Distribution]
+	Let $U \sim \chi^{2}_{m}$ and $V \sim \chi^{2}_{n}$ be independent. Then
+	\[
+	W = \frac{U / m}{V / n}
+	\]
+	has the \textbf{$F$-distribution} with $(m, n)$ degrees of freedom, denoted $W \sim F_{m,n}$. The $F$-distribution is the distribution of a ratio of two independent scaled chi-square random variables and is central to ANOVA and regression $F$-tests.
+\end{definitionenv}
+
+\section{The Beta–Gamma Connection}
+
+\begin{theoremenv}[Beta–Gamma Connection]
+	If $X \sim \GammaDist(\alpha, \lambda)$ and $Y \sim \GammaDist(\beta, \lambda)$ are independent (same rate $\lambda$), then
+	\[
+	\frac{X}{X + Y} \sim \BetaDist(\alpha, \beta),
+	\]
+	and this ratio is independent of the sum $X + Y \sim \GammaDist(\alpha + \beta, \lambda)$.
+\end{theoremenv}
+
+\begin{remarkenv}
+	This relationship unifies the Beta and Gamma distributions. The normalized ratio of two Gammas is Beta. This is the continuous analogue of the fact that given $N = n+m$ total trials in a Poisson process, the split between two categories is Binomial — here, given the total $X+Y$, the proportion $X/(X+Y)$ follows a Beta distribution.
+
+	Applications: the Beta distribution arises as the distribution of order statistics of i.i.d.\ Uniforms — the $k$th order statistic $U_{(k)} \sim \BetaDist(k, n-k+1)$.
+\end{remarkenv}
+
+\section{Transformations of Order Statistics}
+
+\begin{propositionenv}[Distribution of Order Statistics]
+	For i.i.d.\ continuous random variables $X_{1}, \ldots, X_{n}$ with CDF $F$ and PDF $f$, the joint PDF of the order statistics $X_{(1)} \leq \cdots \leq X_{(n)}$ is
+	\[
+	f_{X_{(1)}, \ldots, X_{(n)}}(x_{1}, \ldots, x_{n}) = n! \prod_{i=1}^{n} f(x_{i}), \quad x_{1} < \cdots < x_{n}.
+	\]
+\end{propositionenv}
+
+\begin{remarkenv}
+	The factor $n!$ accounts for all permutations of the original sample that map to the same sorted vector. This joint PDF is the starting point for deriving the marginal distribution of any single order statistic (given in Chapter~7), as well as the distribution of the \textbf{range} $X_{(n)} - X_{(1)}$ and the sample median.
+\end{remarkenv}
+
+\begin{exampleenv}[Probability Transform / Universality of the Uniform, Revisited]
+	If $X$ has a continuous CDF $F$, then $U = F(X) \sim \Unif(0, 1)$. This is the inverse of the universality of the uniform: applying the CDF to its own random variable strips away all distributional information, leaving a pure $\Unif(0,1)$. Proof: $\Pr(F(X) \leq u) = \Pr(X \leq F^{-1}(u)) = F(F^{-1}(u)) = u$.
+
+	This fact is the basis of \textbf{probability integral transform} (PIT) diagnostics: if a model fits, the PIT values should be uniform.
+\end{exampleenv}
+
+\section{General Techniques for Finding Distributions}
+
+\begin{remarkenv}
+	When faced with $Y = g(X)$ and needing the distribution of $Y$, there are three main strategies:
+	\begin{enumerate}
+		\item \textbf{CDF method}: Compute $F_{Y}(y) = \Pr(g(X) \leq y)$ directly, then differentiate to get $f_{Y}$ (continuous) or read off the PMF (discrete). This is the most general method.
+		\item \textbf{Change-of-variables formula} (PDF method): Use the Jacobian formula when $g$ is one-to-one and differentiable. Fast when applicable but requires strict monotonicity.
+		\item \textbf{MGF / characteristic function}: Compute $M_{Y}(t) = \E[e^{t Y}]$ and recognize the result. Elegant for sums and linear combinations, but requires the MGF to exist.
+	\end{enumerate}
+	The CDF method is the fallback that always works — when in doubt, start there.
+\end{remarkenv}
+
+\begin{exampleenv}[Maximum of Independent RVs]
+	Let $X_{1}, \ldots, X_{n}$ be independent with CDF $F$. Let $M = \max(X_{1}, \ldots, X_{n})$. Then
+	\[
+	F_{M}(m) = \Pr(M \leq m) = \Pr(X_{1} \leq m, \ldots, X_{n} \leq m) = [F(m)]^{n}.
+	\]
+	This illustrates the CDF method at its simplest. For the minimum $L = \min(X_{1}, \ldots, X_{n})$,
+	\[
+	F_{L}(\ell) = 1 - \Pr(L > \ell) = 1 - \Pr(X_{1} > \ell, \ldots, X_{n} > \ell) = 1 - [1 - F(\ell)]^{n}.
+	\]
+\end{exampleenv}

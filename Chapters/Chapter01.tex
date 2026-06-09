@@ -1,0 +1,232 @@
+\chapter{Probability and Counting}
+
+Probability theory provides a mathematical framework for quantifying uncertainty. The fundamental object of study is an \textbf{experiment} — any process that produces an observation or outcome whose result is not known in advance.
+
+\section{Sample Spaces and Events}
+
+\begin{definitionenv}[Sample Space]
+	The \textbf{sample space} $S$ of an experiment is the set of all possible outcomes of the experiment.
+\end{definitionenv}
+
+\begin{exampleenv}
+	\begin{itemize}
+		\item Tossing a coin twice: $S = \{HH, HT, TH, TT\}$.
+		\item Rolling a die: $S = \{1, 2, 3, 4, 5, 6\}$.
+		\item Lifetime of a light bulb (in hours): $S = [0, \infty)$.
+	\end{itemize}
+\end{exampleenv}
+
+\begin{definitionenv}[Event]
+	An \textbf{event} $A$ is a subset of the sample space $S$. We say that $A$ \textbf{occurs} if the outcome of the experiment is an element of $A$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	Events are sets, so set operations translate naturally into logical operations on events:
+	\begin{itemize}
+		\item $A \cup B$: either $A$ or $B$ (or both) occurs.
+		\item $A \cap B$: both $A$ and $B$ occur.
+		\item $A^{c}$: $A$ does not occur.
+		\item $A \cap B = \varnothing$: $A$ and $B$ are \textbf{mutually exclusive} — they cannot both occur.
+	\end{itemize}
+\end{remarkenv}
+
+\begin{definitionenv}[Probability Space]
+	A \textbf{probability space} consists of a sample space $S$ and a \textbf{probability function} $\Pr$ that assigns to each event $A \subseteq S$ a real number $\Pr(A)$, satisfying:
+	\begin{enumerate}
+		\item $\Pr(\varnothing) = 0$, $\Pr(S) = 1$.
+		\item (Countable additivity) If $A_{1}, A_{2}, \ldots$ are mutually exclusive events, then
+		\[
+		\Pr\left(\bigcup_{i=1}^{\infty} A_{i}\right) = \sum_{i=1}^{\infty} \Pr(A_{i}).
+		\]
+	\end{enumerate}
+\end{definitionenv}
+
+\begin{propositionenv}[Properties of Probability]
+	For any events $A, B$:
+	\begin{enumerate}
+		\item $\Pr(A^{c}) = 1 - \Pr(A)$.
+		\item If $A \subseteq B$, then $\Pr(A) \leq \Pr(B)$.
+		\item $\Pr(A \cup B) = \Pr(A) + \Pr(B) - \Pr(A \cap B)$.
+	\end{enumerate}
+\end{propositionenv}
+
+\begin{proofenv}
+	(1) Since $A \cap A^{c} = \varnothing$ and $A \cup A^{c} = S$, countable additivity gives $\Pr(A) + \Pr(A^{c}) = \Pr(S) = 1$.
+
+	(3) Write $A \cup B = A \cup (B \setminus A)$ where $A$ and $B \setminus A$ are disjoint. Also $B = (A \cap B) \cup (B \setminus A)$ with disjoint union. Then $\Pr(A \cup B) = \Pr(A) + \Pr(B \setminus A)$ and $\Pr(B) = \Pr(A \cap B) + \Pr(B \setminus A)$. Eliminating $\Pr(B \setminus A)$ yields the result.
+\end{proofenv}
+
+\section{The Naive Definition of Probability}
+
+\begin{definitionenv}[Naive Probability]
+	If $S$ is a finite sample space with $|S| = n$ equally likely outcomes, and $A \subseteq S$ is an event with $|A| = k$, then
+	\[
+	\Pr(A) = \frac{|A|}{|S|} = \frac{k}{n}.
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	The naive definition is extremely restrictive — it requires a finite sample space with \textbf{symmetry} (equally likely outcomes). Most real-world phenomena do not satisfy this. Nevertheless, it provides enormous mileage when combined with counting techniques, and it motivates the general axioms.
+\end{remarkenv}
+
+\begin{exampleenv}
+	Roll two fair dice. There are $6 \times 6 = 36$ equally likely ordered pairs. The event ``sum is $7$'' is
+	\[
+	A = \{(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)\},
+	\]
+	so $\Pr(\text{sum}=7) = \frac{6}{36} = \frac{1}{6}$.
+\end{exampleenv}
+
+\section{Counting Methods}
+
+The naive definition shifts the problem of computing probabilities to the problem of counting. Several fundamental principles make counting tractable.
+
+\subsection{The Multiplication Rule}
+
+\begin{theoremenv}[Multiplication Rule]
+	If an experiment consists of $k$ independent stages, and stage $i$ has $n_{i}$ possible outcomes regardless of the outcomes of previous stages, then the total number of possible outcomes is $n_{1} n_{2} \cdots n_{k}$.
+\end{theoremenv}
+
+\begin{exampleenv}
+	How many ways can a committee of $3$ be formed with one representative each from $5$ departments? Answer: $5^{3} = 125$ (if representatives can be from the same department); $5 \times 4 \times 3 = 60$ (if all must be from distinct departments — this is the multiplication rule applied to choices without replacement).
+\end{exampleenv}
+
+\subsection{Permutations and Combinations}
+
+\begin{definitionenv}[Permutations]
+	A \textbf{permutation} of a set is an ordered arrangement of its elements. The number of permutations of $n$ distinct objects is
+	\[
+	n! = n(n-1)(n-2)\cdots 1.
+	\]
+	More generally, the number of ways to choose an ordered sequence of $k$ objects from $n$ distinct objects (without replacement) is
+	\[
+	P(n, k) = \frac{n!}{(n-k)!}.
+	\]
+\end{definitionenv}
+
+\begin{definitionenv}[Combinations]
+	A \textbf{combination} is an unordered subset. The number of ways to choose $k$ objects from $n$ distinct objects (without replacement, order irrelevant) is the \textbf{binomial coefficient}:
+	\[
+	\binom{n}{k} = \frac{n!}{k!(n-k)!}.
+	\]
+	By convention, $\binom{n}{k} = 0$ if $k > n$ or $k < 0$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The relationship $\binom{n}{k} = \frac{P(n,k)}{k!}$ reflects the fact that each $k$-combination corresponds to $k!$ different $k$-permutations (all orderings of the $k$ chosen elements).
+\end{remarkenv}
+
+\begin{theoremenv}[Binomial Theorem]
+	For any real numbers $x, y$ and nonnegative integer $n$,
+	\[
+	(x + y)^{n} = \sum_{k=0}^{n} \binom{n}{k} x^{k} y^{n-k}.
+	\]
+\end{theoremenv}
+
+\begin{proofenv}
+	Expanding $(x+y)^{n}$, each term is formed by picking either $x$ or $y$ from each of the $n$ factors. The coefficient of $x^{k} y^{n-k}$ is the number of ways to pick $x$ from exactly $k$ of the $n$ factors, which is $\binom{n}{k}$.
+\end{proofenv}
+
+\begin{corollaryenv}
+	Setting $x = y = 1$ gives $\sum_{k=0}^{n} \binom{n}{k} = 2^{n}$ (the total number of subsets of an $n$-element set). Setting $x = -1$, $y = 1$ gives $\sum_{k=0}^{n} (-1)^{k} \binom{n}{k} = 0$ for $n \geq 1$.
+\end{corollaryenv}
+
+\subsection{Sampling with and without Replacement}
+
+There are four fundamental sampling scenarios when selecting $k$ items from $n$:
+
+\begin{center}
+\begin{tabular}{c|c|c}
+& \textbf{Ordered} & \textbf{Unordered} \\
+\hline
+\textbf{With replacement} & $n^{k}$ & $\binom{n+k-1}{k}$ \\[3pt]
+\textbf{Without replacement} & $P(n,k) = \frac{n!}{(n-k)!}$ & $\binom{n}{k}$
+\end{tabular}
+\end{center}
+
+\begin{exampleenv}[Birthday Problem]
+	There are $k$ people in a room. Assuming birthdays are equally likely among $365$ days and independent, what is the probability that at least two share a birthday?
+
+	The complement is that all $k$ birthdays are distinct. With ordered sampling without replacement from $365$ days:
+	\[
+	\Pr(\text{no match}) = \frac{365 \times 364 \times \cdots \times (365-k+1)}{365^{k}}.
+	\]
+	For $k = 23$, this is approximately $0.493$, so $\Pr(\text{at least one match}) \approx 0.507$. With just $23$ people, a shared birthday is more likely than not — a counterintuitive result that highlights the rapid growth of $\binom{k}{2}$ pairs.
+\end{exampleenv}
+
+\subsection{Adjusting for Overcounting}
+
+\begin{exampleenv}
+	Consider $n$ distinct people. How many ways can they be partitioned into $r$ teams of sizes $n_{1}, n_{2}, \ldots, n_{r}$ (where $\sum n_{i} = n$)?
+
+	If the teams are labeled, the answer is the \textbf{multinomial coefficient}:
+	\[
+	\binom{n}{n_{1}, n_{2}, \ldots, n_{r}} = \frac{n!}{n_{1}!\, n_{2}! \cdots n_{r}!}.
+	\]
+	If the teams are unlabeled and some $n_{i}$ are equal, divide by the factorial of the number of teams of each size to correct for overcounting.
+\end{exampleenv}
+
+\section{Story Proofs}
+
+\begin{remarkenv}
+	A \textbf{story proof} is a proof by combinatorial interpretation — both sides of an identity count the same set of objects in two different ways. Story proofs are often more intuitive and illuminating than algebraic proofs by induction or manipulation.
+\end{remarkenv}
+
+\begin{propositionenv}[Pascal's Identity]
+	For any integers $n \geq 1$ and $0 \leq k \leq n$,
+	\[
+	\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}.
+	\]
+\end{propositionenv}
+
+\begin{proofenv}[Story proof]
+	Consider choosing a committee of size $k$ from $n$ people, with one person designated as chair. Count this in two ways:
+	\begin{enumerate}
+		\item Choose the committee ($\binom{n}{k}$ ways), then choose the chair from within the committee ($k$ ways): total $k\binom{n}{k}$.
+		\item Choose the chair first ($n$ ways), then choose the remaining $k-1$ members from the remaining $n-1$ people ($\binom{n-1}{k-1}$ ways): total $n\binom{n-1}{k-1}$.
+	\end{enumerate}
+	Equating: $k\binom{n}{k} = n\binom{n-1}{k-1}$. This is equivalent to the result after division.
+\end{proofenv}
+
+\begin{propositionenv}[Vandermonde's Identity]
+	For nonnegative integers $m, n, k$,
+	\[
+	\binom{m+n}{k} = \sum_{j=0}^{k} \binom{m}{j} \binom{n}{k-j}.
+	\]
+\end{propositionenv}
+
+\begin{proofenv}[Story proof]
+	Choose $k$ people from a group of $m$ men and $n$ women. The right-hand side partitions by the number $j$ of men chosen: pick $j$ men ($\binom{m}{j}$) and $k-j$ women ($\binom{n}{k-j}$).
+\end{proofenv}
+
+\section{Non-Naive Probability and the Axioms}
+
+When outcomes are not equally likely, we must assign probabilities $p_{1}, p_{2}, \ldots, p_{n}$ to the individual outcomes (or a probability density in the continuous case). The only requirements are that $p_{i} \geq 0$ and $\sum_{i} p_{i} = 1$.
+
+\begin{propositionenv}[Inclusion–Exclusion]
+	For any events $A_{1}, A_{2}, \ldots, A_{n}$,
+	\begin{align*}
+	\Pr\left(\bigcup_{i=1}^{n} A_{i}\right) = &\sum_{i} \Pr(A_{i}) - \sum_{i < j} \Pr(A_{i} \cap A_{j}) + \sum_{i < j < k} \Pr(A_{i} \cap A_{j} \cap A_{k}) \\
+	&- \cdots + (-1)^{n+1} \Pr(A_{1} \cap A_{2} \cap \cdots \cap A_{n}).
+	\end{align*}
+\end{propositionenv}
+
+\begin{remarkenv}
+	Inclusion–exclusion generalizes $\Pr(A \cup B) = \Pr(A) + \Pr(B) - \Pr(A \cap B)$. For $n=3$,
+	\[
+	\Pr(A \cup B \cup C) = \Pr(A) + \Pr(B) + \Pr(C) - \Pr(A \cap B) - \Pr(A \cap C) - \Pr(B \cap C) + \Pr(A \cap B \cap C).
+	\]
+\end{remarkenv}
+
+\begin{exampleenv}[de Montmort's Matching Problem]
+	$n$ cards labeled $1$ through $n$ are shuffled randomly, and each card is compared to a list numbered $1$ through $n$. A \textbf{match} occurs at position $i$ if the $i$th card is card $i$. What is the probability of at least one match?
+
+	Let $A_{j}$ be the event that card $j$ is at position $j$. Then $\Pr(A_{j}) = \frac{1}{n}$, $\Pr(A_{i} \cap A_{j}) = \frac{(n-2)!}{n!}$ for $i \neq j$, and in general the probability that $k$ specific matches occur is $\frac{(n-k)!}{n!}$. By inclusion–exclusion:
+	\[
+	\Pr\left(\bigcup_{j=1}^{n} A_{j}\right) = n \cdot \frac{1}{n} - \binom{n}{2} \frac{1}{n(n-1)} + \binom{n}{3} \frac{1}{n(n-1)(n-2)} - \cdots
+	\]
+	\[
+	= 1 - \frac{1}{2!} + \frac{1}{3!} - \cdots + (-1)^{n+1} \frac{1}{n!}.
+	\]
+	As $n \to \infty$, this tends to $1 - e^{-1} \approx 0.632$.
+\end{exampleenv}

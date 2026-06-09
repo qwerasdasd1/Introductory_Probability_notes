@@ -1,0 +1,179 @@
+\chapter{Conditional Expectation}
+
+Conditional expectation is perhaps the single most important concept in probability theory. It generalizes ordinary expectation to incorporate partial information, providing the optimal prediction of one random variable given another and forming the backbone of martingale theory, Bayesian statistics, and stochastic processes.
+
+\section{Definition and Basic Properties}
+
+\begin{definitionenv}[Conditional Expectation Given an Event]
+	If $\Pr(A) > 0$, the \textbf{conditional expectation} of $X$ given $A$ is
+	\[
+	\E[X \given A] = \sum_{x} x \, \condpr{X = x}{A} \quad \text{(discrete)}, \qquad
+	\E[X \given A] = \int_{-\infty}^{\infty} x \, f_{X|A}(x) \dd x \quad \text{(continuous)}.
+	\]
+	This is simply ordinary expectation with respect to the conditional distribution given $A$.
+\end{definitionenv}
+
+\begin{definitionenv}[Conditional Expectation Given a Random Variable]
+	The \textbf{conditional expectation} of $Y$ given $X$, denoted $\E[Y \given X]$, is a random variable — a function of $X$ — defined by
+	\[
+	\E[Y \given X] = g(X), \quad \text{where} \quad g(x) = \E[Y \given X = x].
+	\]
+	That is, $\E[Y \given X]$ takes the value $\E[Y \given X = x]$ when $X = x$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	This is the crucial shift in perspective: $\E[Y \given X]$ is \textbf{not a number}; it is a \textbf{random variable}. It is a function of $X$ and therefore has its own distribution, expectation, and variance. Once $X$ is observed to be $x$, it collapses to the number $\E[Y \given X = x]$. Before observation, it is random; after observation, it is a constant.
+\end{remarkenv}
+
+\begin{exampleenv}
+	Let $X \sim \Bin(n, p)$ and $Y$ be the indicator that the first trial is a success. Then $\E[X \given Y = 1] = 1 + (n-1)p$ (the first trial is already a success, plus $(n-1)p$ for the rest). $\E[X \given Y = 0] = (n-1)p$ (the first trial failed, only the remaining $n-1$ matter). Thus,
+	\[
+	\E[X \given Y] = \begin{cases}
+	1 + (n-1)p & \text{if } Y = 1, \\
+	(n-1)p & \text{if } Y = 0.
+	\end{cases}
+	\]
+	This is a random variable that takes two values with probabilities $p$ and $1-p$.
+\end{exampleenv}
+
+\section{Fundamental Properties}
+
+\begin{theoremenv}[Properties of Conditional Expectation]
+	Let $X, Y, Z$ be random variables and $c$ a constant. Then:
+	\begin{enumerate}
+		\item \textbf{Linearity}: $\E[aX + bY \given Z] = a \E[X \given Z] + b \E[Y \given Z]$.
+		\item \textbf{Pulling out known factors}: If $h$ is a function, then $\E[h(X) Y \given X] = h(X) \, \E[Y \given X]$.
+		\item \textbf{Pulling out independent factors}: If $X \indep Y$, then $\E[Y \given X] = \E[Y]$ (a constant).
+		\item \textbf{Tower property (Adam's Law)}: $\E[\E[Y \given X]] = \E[Y]$.
+		\item \textbf{Tower property with more conditioning}: $\E[\E[Y \given X, Z] \given X] = \E[Y \given X]$.
+	\end{enumerate}
+\end{theoremenv}
+
+\begin{remarkenv}
+	The ``pulling out known factors'' property is the key algebraic feature of conditional expectation: when conditioning on $X$, any (measurable) function of $X$ can be treated as a constant and pulled outside the expectation. This is the generalization of $\E[cY] = c \E[Y]$ to the conditional world — and it is the property that makes conditional expectation so computationally useful.
+\end{remarkenv}
+
+\begin{proofenv}[Tower Property]
+	$\E[\E[Y \given X]] = \sum_{x} \E[Y \given X = x] \, \Pr(X = x) = \E[Y]$. This is Adam's Law; the proof was given in Chapter~6. The ``tower'' name comes from the image of nested expectations: the unconditional expectation sits at the bottom, with layers of conditioning above it.
+\end{proofenv}
+
+\section{Conditional Expectation as Projection}
+
+\begin{theoremenv}[Conditional Expectation as Best Predictor]
+	Among all functions $h(X)$ of $X$, the conditional expectation $\E[Y \given X]$ minimizes the mean squared error (MSE):
+	\[
+	\E[Y \given X] = \argmin_{h} \E[(Y - h(X))^{2}].
+	\]
+\end{theoremenv}
+
+\begin{remarkenv}
+	This is the geometric interpretation: $\E[Y \given X]$ is the \textbf{orthogonal projection} of $Y$ onto the space of all functions of $X$. The residual $Y - \E[Y \given X]$ is uncorrelated with any function of $X$:
+	\[
+	\E[(Y - \E[Y \given X]) \cdot h(X)] = 0 \quad \text{for all functions } h.
+	\]
+	This is the continuous/variable analogue of ``the residual is orthogonal to the fitted values'' in least-squares regression. When $h(X) = a + bX$ is restricted to linear functions, $\E[Y \given X]$ reduces to the linear regression of $Y$ on $X$.
+\end{remarkenv}
+
+\begin{proofenv}[Sketch]
+	For any $h(X)$,
+	\begin{align*}
+	\E[(Y - h)^{2}] &= \E[(Y - \E[Y \given X] + \E[Y \given X] - h)^{2}] \\
+	&= \E[(Y - \E[Y \given X])^{2}] + \E[(\E[Y \given X] - h)^{2}] \\
+	&\quad + 2 \E[(Y - \E[Y \given X])(\E[Y \given X] - h)].
+	\end{align*}
+	The cross term vanishes by the tower property (condition on $X$ and pull out $\E[Y \given X] - h(X)$, which is a function of $X$). The first term does not depend on $h$, so the minimizer sets the second term to zero: $h(X) = \E[Y \given X]$.
+\end{proofenv}
+
+\section{Conditional Variance and Eve's Law}
+
+\begin{definitionenv}[Conditional Variance]
+	The \textbf{conditional variance} of $Y$ given $X$ is
+	\[
+	\Var(Y \given X) = \E[(Y - \E[Y \given X])^{2} \given X] = \E[Y^{2} \given X] - (\E[Y \given X])^{2}.
+	\]
+	Like $\E[Y \given X]$, this is a \textbf{random variable} — a function of $X$.
+\end{definitionenv}
+
+\begin{theoremenv}[Eve's Law / Law of Total Variance]
+	\[
+	\Var(Y) = \E[\Var(Y \given X)] + \Var(\E[Y \given X]).
+	\]
+\end{theoremenv}
+
+\begin{proofenv}
+	\[
+	\Var(Y) = \E[Y^{2}] - (\E[Y])^{2}
+	= \E[\E[Y^{2} \given X]] - (\E[\E[Y \given X]])^{2} \quad \text{(Adam's Law)}
+	\]
+	\[
+	= \E[\Var(Y \given X) + (\E[Y \given X])^{2}] - (\E[\E[Y \given X]])^{2}
+	= \E[\Var(Y \given X)] + \Var(\E[Y \given X]).
+	\]
+\end{proofenv}
+
+\begin{remarkenv}
+	Eve's Law decomposes total variance into:
+	\begin{itemize}
+		\item $\E[\Var(Y \given X)]$ — \textbf{unexplained} (within-group) variance: the variability of $Y$ that persists even when $X$ is known.
+		\item $\Var(\E[Y \given X])$ — \textbf{explained} (between-group) variance: the variability of $Y$ attributable to variation in $X$, captured by the conditional mean.
+	\end{itemize}
+	The ratio $\Var(\E[Y \given X]) / \Var(Y)$, known as the \textbf{correlation ratio}, measures how much of the variance in $Y$ is ``explained'' by $X$ — the regression $R^{2}$ is a special case.
+\end{remarkenv}
+
+\section{Applications}
+
+\subsection{Random Sums (Wald's Equation)}
+
+\begin{theoremenv}[Wald's Equation]
+	Let $X_{1}, X_{2}, \ldots$ be i.i.d.\ with mean $\mu$, and let $N$ be a nonnegative integer-valued random variable independent of the $X_{i}$. Then
+	\[
+	\E\left[\sum_{i=1}^{N} X_{i}\right] = \E[N] \, \E[X_{1}] = \E[N] \, \mu.
+	\]
+\end{theoremenv}
+
+\begin{proofenv}
+	Condition on $N$ and use Adam's Law:
+	\[
+	\E\left[\sum_{i=1}^{N} X_{i} \given N = n\right] = \E\left[\sum_{i=1}^{n} X_{i}\right] = n \mu.
+	\]
+	Hence $\E[\sum_{i=1}^{N} X_{i} \given N] = N \mu$, and taking expectation over $N$ yields $\E[N] \mu$.
+\end{proofenv}
+
+\begin{remarkenv}
+	The key insight is that conditioning on $N$ turns the random sum into a \emph{fixed} sum, where linearity of expectation applies trivially. Wald's equation generalizes to cases where $N$ is a \textbf{stopping time} — a random time whose occurrence depends only on the past — though independence is then no longer needed.
+\end{remarkenv}
+
+\subsection{Compound Distributions}
+
+\begin{exampleenv}[Beta-Binomial Hierarchy]
+	Suppose $P \sim \BetaDist(\alpha, \beta)$ and $X \given P = p \sim \Bin(n, p)$. Then $X$ has a \textbf{Beta-Binomial} distribution. By Adam's Law:
+	\[
+	\E[X] = \E[\E[X \given P]] = \E[n P] = n \, \frac{\alpha}{\alpha + \beta}.
+	\]
+	By Eve's Law:
+	\[
+	\Var(X) = \E[\Var(X \given P)] + \Var(\E[X \given P])
+	= \E[n P (1-P)] + \Var(n P) = n \frac{\alpha\beta}{(\alpha+\beta)(\alpha+\beta+1)} \cdot \frac{\alpha+\beta+n}{\alpha+\beta}.
+	\]
+	This is larger than the Binomial variance $n p (1-p)$ — the extra uncertainty from not knowing $P$ inflates the variance.
+\end{exampleenv}
+
+\subsection{Prediction and Regression}
+
+\begin{remarkenv}
+	Conditional expectation is the theoretical foundation of regression. The conditional mean function $m(x) = \E[Y \given X = x]$ is the regression function of $Y$ on $X$ — it gives the best prediction of $Y$ from $X$ in the mean-squared-error sense. Linear regression models $m(x) = a + bx$ as an approximation; nonparametric regression estimates $m(x)$ directly.
+
+	The distinction between $\E[Y \given X]$ (the theoretical regression function) and $\widehat{\E}[Y \given X]$ (its estimate from data) is at the heart of statistical learning theory.
+\end{remarkenv}
+
+\section{Conditioning as a Tool for Problem-Solving}
+
+\begin{remarkenv}
+	The strategy of ``condition on something convenient'' is one of the most powerful problem-solving techniques in probability. The pattern:
+	\begin{enumerate}
+		\item Identify a random variable $Z$ such that, given $Z = z$, the problem becomes simple.
+		\item Compute the conditional answer $g(z)$.
+		\item Integrate out $Z$: the answer is $\E[g(Z)]$ (for expectations) or $\sum_{z} g(z) \Pr(Z=z)$ (for probabilities).
+	\end{enumerate}
+	This \textbf{first-step analysis} (conditioning on the first step of a process) is the basis for solving random walks, branching processes, queueing systems, and Markov chains. Conditioning reduces a dynamic problem to a static one by exploiting the memoryless or recursive structure of the process.
+\end{remarkenv}

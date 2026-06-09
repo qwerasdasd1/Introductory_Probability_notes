@@ -1,0 +1,229 @@
+﻿\chapter{Continuous Random Variables}
+
+Discrete random variables take values in a countable set. But many real-world quantities ---time, length, temperature, velocity ---can vary continuously. We now extend the probabilistic framework to such quantities.
+
+\section{Probability Density Function}
+
+\begin{definitionenv}[Probability Density Function]
+	A random variable $X$ is \textbf{continuous} if there exists a nonnegative function $f_{X} : \R \to [0, \infty)$, called the \textbf{probability density function} (PDF), such that for every subset $B \subseteq \R$,
+	\[
+	\Pr(X \in B) = \int_{B} f_{X}(x) \dd x.
+	\]
+	In particular, the probability that $X$ falls in an interval $[a, b]$ is
+	\[
+	\Pr(a \leq X \leq b) = \int_{a}^{b} f_{X}(x) \dd x.
+	\]
+	The PDF must satisfy $f_{X}(x) \geq 0$ for all $x$ and $\int_{-\infty}^{\infty} f_{X}(x) \dd x = 1$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	For continuous r.v.s, the PDF is \textbf{not} a probability ---it is a probability \emph{density}, with units of probability per unit of $x$. In particular, $\Pr(X = a) = \int_{a}^{a} f_{X}(x) \dd x = 0$ for any specific point $a$. Zero probability does \emph{not} mean impossible; it means the event has measure zero.
+\end{remarkenv}
+
+\begin{remarkenv}
+	For discrete r.v.s, the PMF gives actual probabilities. For continuous r.v.s, we integrate the PDF over an interval to get a probability. The PDF can exceed $1$ ---for instance, a $\Unif(0, 1/2)$ has density $2$ on $[0, 1/2]$, clearly larger than $1$, yet the total area is $1$. This is impossible for a PMF.
+\end{remarkenv}
+
+\section{Cumulative Distribution Function}
+
+\begin{definitionenv}[Cumulative Distribution Function]
+	The \textbf{CDF} of $X$ is $F_{X}(x) = \Pr(X \leq x)$. For a continuous r.v. with PDF $f_{X}$,
+	\[
+	F_{X}(x) = \int_{-\infty}^{x} f_{X}(t) \dd t.
+	\]
+	By the Fundamental Theorem of Calculus, $f_{X}(x) = F'_{X}(x)$ at points where $f_{X}$ is continuous.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The CDF is the bridge between discrete and continuous worlds. The definition $F_{X}(x) = \Pr(X \leq x)$ is the same in both cases. The CDF always exists, is always non-decreasing, right-continuous, and satisfies $F_{X}(-\infty) = 0$, $F_{X}(\infty) = 1$. Every random variable has a CDF, making it the most universal description of a distribution.
+\end{remarkenv}
+
+\begin{propositionenv}
+	For any $a < b$, $\Pr(a < X \leq b) = F_{X}(b) - F_{X}(a)$.
+\end{propositionenv}
+
+\section{Expectation and LOTUS (Continuous)}
+
+\begin{definitionenv}[Expectation of a Continuous Random Variable]
+	If $X$ has PDF $f_{X}$, its expectation is
+	\[
+	\E[X] = \int_{-\infty}^{\infty} x f_{X}(x) \dd x,
+	\]
+	provided the integral converges absolutely ($\int_{-\infty}^{\infty} |x| f_{X}(x) \dd x < \infty$).
+\end{definitionenv}
+
+\begin{remarkenv}
+	The definition parallels the discrete case: $\sum_{x} x \, p_{X}(x)$ becomes $\int x f_{X}(x) \dd x$. The sum over atoms becomes an integral over a continuum.
+\end{remarkenv}
+
+\begin{theoremenv}[LOTUS ---Continuous Case]
+	If $X$ has PDF $f_{X}$ and $g : \R \to \R$, then
+	\[
+	\E[g(X)] = \int_{-\infty}^{\infty} g(x) f_{X}(x) \dd x,
+	\]
+	provided the integral converges absolutely.
+\end{theoremenv}
+
+\begin{remarkenv}
+	Linearity of expectation ($\E[aX + bY] = a\E[X] + b\E[Y]$) continues to hold for continuous random variables; the proof is identical ---it relies only on the linearity of the sum/integral over the sample space.
+\end{remarkenv}
+
+\section{The Uniform Distribution}
+
+\begin{definitionenv}[Uniform Distribution]
+	$X$ has the \textbf{Uniform distribution} on $[a, b]$, denoted $X \sim \Unif(a, b)$, if its PDF is
+	\[
+	f_{X}(x) = \frac{1}{b-a}, \quad a < x < b,
+	\]
+	and $0$ otherwise. The CDF is $F_{X}(x) = \frac{x-a}{b-a}$ for $a \leq x \leq b$.
+\end{definitionenv}
+
+\begin{propositionenv}
+	If $X \sim \Unif(a, b)$, then $\E[X] = \frac{a+b}{2}$ and $\Var(X) = \frac{(b-a)^{2}}{12}$.
+\end{propositionenv}
+
+\subsection{Universality of the Uniform}
+
+\begin{theoremenv}[Universality of the Uniform]
+	Let $F$ be a continuous, strictly increasing CDF. If $X \sim \Unif(0, 1)$ and $Y = F^{-1}(X)$, then $Y$ has CDF $F$.
+\end{theoremenv}
+
+\begin{proofenv}
+	$\Pr(Y \leq y) = \Pr(F^{-1}(X) \leq y) = \Pr(X \leq F(y)) = F(y)$, since $\Pr(X \leq u) = u$ for $X \sim \Unif(0, 1)$ and $u \in [0,1]$.
+\end{proofenv}
+
+\begin{remarkenv}
+	The universality of the uniform is profound: \textbf{any} continuous distribution can be simulated by starting with a $\Unif(0,1)$ random variable and applying the inverse CDF. This is the basis of random number generation: to sample from an arbitrary distribution, sample from $\Unif(0,1)$ and transform via $F^{-1}$. It also reveals that the uniform distribution is the ``source'' of all continuous randomness.
+\end{remarkenv}
+
+\section{The Normal Distribution}
+
+\begin{definitionenv}[Normal Distribution]
+	$X$ has the \textbf{Normal (Gaussian) distribution} with mean $\mu$ and variance $\sigma^{2}$, denoted $X \sim \Norm(\mu, \sigma^{2})$, if its PDF is
+	\[
+	f_{X}(x) = \frac{1}{\sigma \sqrt{2\pi}} \exp\!\left(-\frac{(x-\mu)^{2}}{2\sigma^{2}}\right), \quad x \in \R.
+	\]
+	The \textbf{standard Normal} is $\Norm(0, 1)$, with PDF $\varphi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^{2}/2}$ and CDF $\Phi(z)$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The normalizing constant $1/\sqrt{2\pi}$ ensures the PDF integrates to $1$ ---a fact proved by the famous Gaussian integral $\int_{-\infty}^{\infty} e^{-x^{2}/2} \dd x = \sqrt{2\pi}$. The factor $\sigma$ in the denominator ensures the total area remains $1$ after scaling by $\sigma$.
+\end{remarkenv}
+
+\begin{propositionenv}[Normal Expectation and Variance]
+	If $X \sim \Norm(\mu, \sigma^{2})$, then $\E[X] = \mu$ and $\Var(X) = \sigma^{2}$.
+\end{propositionenv}
+
+\begin{propositionenv}[Standardization]
+	If $X \sim \Norm(\mu, \sigma^{2})$, then $Z = \frac{X - \mu}{\sigma} \sim \Norm(0, 1)$. Conversely, if $Z \sim \Norm(0, 1)$, then $X = \mu + \sigma Z \sim \Norm(\mu, \sigma^{2})$.
+\end{propositionenv}
+
+\begin{proofenv}
+	For the CDF of $Z$: $\Pr(Z \leq z) = \Pr(\frac{X-\mu}{\sigma} \leq z) = \Pr(X \leq \mu + \sigma z)$. Differentiating with respect to $z$ yields the $\Norm(0,1)$ PDF.
+\end{proofenv}
+
+\begin{propositionenv}[Symmetry of the Standard Normal]
+	If $Z \sim \Norm(0, 1)$, then $\Phi(-z) = 1 - \Phi(z)$.
+\end{propositionenv}
+
+\begin{remarkenv}
+	The $68\%$--$95\%$--$99.7\%$ rule: for $Z \sim \Norm(0,1)$,
+	\begin{align*}
+	\Pr(|Z| \leq 1) &\approx 0.68, \\
+	\Pr(|Z| \leq 2) &\approx 0.95, \\
+	\Pr(|Z| \leq 3) &\approx 0.997.
+	\end{align*}
+\end{remarkenv}
+
+\begin{propositionenv}[Sum of Independent Normals]
+	If $X \sim \Norm(\mu_{1}, \sigma_{1}^{2})$, $Y \sim \Norm(\mu_{2}, \sigma_{2}^{2})$, and $X \indep Y$, then
+	\[
+	X + Y \sim \Norm(\mu_{1} + \mu_{2}, \sigma_{1}^{2} + \sigma_{2}^{2}).
+	\]
+\end{propositionenv}
+
+\section{The Exponential Distribution}
+
+\begin{definitionenv}[Exponential Distribution]
+	$X$ has the \textbf{Exponential distribution} with rate parameter $\lambda > 0$, denoted $X \sim \ExpDist(\lambda)$, if its PDF is
+	\[
+	f_{X}(x) = \lambda e^{-\lambda x}, \quad x > 0,
+	\]
+	and $0$ otherwise. The CDF is $F_{X}(x) = 1 - e^{-\lambda x}$ for $x \geq 0$.
+\end{definitionenv}
+
+\begin{propositionenv}[Exponential Expectation and Variance]
+	If $X \sim \ExpDist(\lambda)$, then $\E[X] = 1/\lambda$ and $\Var(X) = 1/\lambda^{2}$.
+\end{propositionenv}
+
+\begin{theoremenv}[Memoryless Property ---Continuous Version]
+	If $X \sim \ExpDist(\lambda)$, then for any $s, t > 0$,
+	\[
+	\Pr(X > s + t \given X > s) = \Pr(X > t) = e^{-\lambda t}.
+	\]
+\end{theoremenv}
+
+\begin{proofenv}
+	$\Pr(X > s+t \given X > s) = \frac{\Pr(X > s+t)}{\Pr(X > s)} = \frac{e^{-\lambda(s+t)}}{e^{-\lambda s}} = e^{-\lambda t} = \Pr(X > t)$.
+\end{proofenv}
+
+\begin{remarkenv}
+	The Exponential is the \textbf{unique} continuous distribution with the memoryless property (just as the Geometric is the unique discrete memoryless distribution). If a light bulb's lifetime is $\ExpDist(\lambda)$ and it has already survived $s$ hours, the distribution of its remaining lifetime is still $\ExpDist(\lambda)$ ---the bulb doesn't ``age.'' This makes the Exponential the natural model for lifetimes where failure is due to purely random shocks, not wear and tear.
+\end{remarkenv}
+
+\section{Poisson Processes}
+
+\begin{definitionenv}[Poisson Process]
+	A \textbf{Poisson process} with rate $\lambda$ is a counting process $\{N_{t} : t \geq 0\}$ satisfying:
+	\begin{enumerate}
+		\item $N_{0} = 0$.
+		\item \textbf{Independent increments}: the numbers of arrivals in disjoint time intervals are independent.
+		\item \textbf{Stationary increments}: the distribution of $N_{t+s} - N_{t}$ depends only on the length $s$, not on $t$.
+		\item $N_{t} \sim \Pois(\lambda t)$ for all $t > 0$.
+	\end{enumerate}
+\end{definitionenv}
+
+\begin{remarkenv}
+	The Poisson process ties together the Poisson and Exponential distributions elegantly: if arrivals occur according to a Poisson process of rate $\lambda$, then:
+	\begin{itemize}
+		\item The number of arrivals in an interval of length $t$ is $\Pois(\lambda t)$.
+		\item The waiting time \textbf{between consecutive arrivals} is $\ExpDist(\lambda)$, independent from one interval to the next.
+	\end{itemize}
+	This dual description ---counting in fixed time vs.\ waiting for the first arrival ---mirrors the relationship between the Binomial and Geometric in discrete time (conditional on a fixed number of arrivals, the arrival times are uniformly distributed over the interval ---a continuous analogue of the Binomial).
+\end{remarkenv}
+
+\begin{propositionenv}[Inter-arrival Times]
+	In a Poisson process of rate $\lambda$, let $T_{1}, T_{2}, \ldots$ be the inter-arrival times. Then $T_{1}, T_{2}, \ldots \iid \ExpDist(\lambda)$.
+\end{propositionenv}
+
+\begin{proofenv}[Sketch]
+	$\Pr(T_{1} > t) = \Pr(N_{t} = 0) = e^{-\lambda t}$, so $T_{1} \sim \ExpDist(\lambda)$. The memoryless property and independent increments guarantee that the remaining time to the next arrival after $T_{1}$ has the same distribution and is independent of $T_{1}$.
+\end{proofenv}
+
+\begin{exampleenv}[Counting-emails Process]
+	Suppose emails arrive according to a Poisson process with $\lambda = 5$ per hour.
+	\begin{enumerate}
+		\item Expected number in 2 hours: $\E[N_{2}] = \lambda \cdot 2 = 10$.
+		\item Probability of exactly 3 emails in the first 30 minutes: $\Pr(N_{1/2} = 3) = e^{-2.5} \frac{(2.5)^{3}}{3!}$.
+		\item Expected waiting time for the first email: $\E[T_{1}] = 1/\lambda = 1/5$ hour = 12 minutes.
+	\end{enumerate}
+\end{exampleenv}
+
+\section{Connections Between Discrete and Continuous Distributions}
+
+\begin{remarkenv}
+	The following parallels between discrete and continuous distributions reveal a deep structural unity:
+
+	\begin{center}
+	\begin{tabular}{c|c|l}
+		\textbf{Concept} & \textbf{Discrete} & \textbf{Continuous} \\
+		\hline
+		Probability & PMF: $p_{X}(x) = \Pr(X = x)$ & PDF: $f_{X}(x)$; $\Pr(X \in B) = \int_{B} f$ \\
+		Expectation & $\E[X] = \sum x \, p_{X}(x)$ & $\E[X] = \int x f_{X}(x) \dd x$ \\
+		LOTUS & $\E[g(X)] = \sum g(x) p_{X}(x)$ & $\E[g(X)] = \int g(x) f_{X}(x) \dd x$ \\
+		Memoryless & $\Geom(p)$ & $\ExpDist(\lambda)$ \\
+		Counts in fixed region & $\Bin(n, p)$ & $\Pois(\lambda t)$ \\
+		Sum of i.i.d. & $\NBin(r, p)$ & $\GammaDist(r, \lambda)$ \\
+	\end{tabular}
+	\end{center}
+\end{remarkenv}

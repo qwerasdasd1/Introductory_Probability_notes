@@ -1,0 +1,186 @@
+\chapter{Conditional Probability}
+
+Conditional probability is the central concept of probability theory. It captures how our assessment of uncertainty updates when we learn that a particular event has occurred. Far from being a peripheral notion, conditioning is the fundamental operation around which the entire theory is organized.
+
+\section{Definition and Intuition}
+
+\begin{definitionenv}[Conditional Probability]
+	If $A$ and $B$ are events with $\Pr(B) > 0$, the \textbf{conditional probability} of $A$ given $B$ is
+	\[
+	\condpr{A}{B} = \frac{\Pr(A \cap B)}{\Pr(B)}.
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	The conditioning event $B$ effectively becomes the new sample space: we restrict attention to outcomes in $B$ and renormalize by dividing by $\Pr(B)$. All the information about outcomes outside $B$ is discarded, and the probability mass within $B$ is scaled up to sum to $1$.
+\end{remarkenv}
+
+\begin{exampleenv}
+	Toss a fair die. Let $A = \{\text{roll is a } 4\}$ and $B = \{\text{roll is even}\}$. Then
+	\[
+	\condpr{A}{B} = \frac{\Pr(A \cap B)}{\Pr(B)} = \frac{1/6}{1/2} = \frac{1}{3}.
+	\]
+	Knowing the roll is even triples the probability of a $4$ compared to the unconditional probability $\Pr(A) = 1/6$. However, $\condpr{A}{B^{c}} = 0$, since an odd roll cannot be $4$.
+\end{exampleenv}
+
+\begin{propositionenv}
+	For a fixed $B$ with $\Pr(B) > 0$, the function $\condpr{\cdot}{B}$ is a valid probability measure on $S$: it satisfies the axioms of probability (nonnegativity, $\condpr{S}{B} = 1$, countable additivity).
+\end{propositionenv}
+
+\section{Multiplication Rule and the Law of Total Probability}
+
+\begin{theoremenv}[Multiplication Rule]
+	For events $A_{1}, A_{2}, \ldots, A_{n}$ with positive joint probability,
+	\[
+	\Pr(A_{1} \cap A_{2} \cap \cdots \cap A_{n}) = \Pr(A_{1}) \, \condpr{A_{2}}{A_{1}} \, \condpr{A_{3}}{A_{1} \cap A_{2}} \cdots \condpr{A_{n}}{A_{1} \cap \cdots \cap A_{n-1}}.
+	\]
+\end{theoremenv}
+
+\begin{proofenv}
+	Repeatedly apply the definition of conditional probability and telescope:
+	\[
+	\Pr(A_{1}) \cdot \frac{\Pr(A_{1} \cap A_{2})}{\Pr(A_{1})} \cdot \frac{\Pr(A_{1} \cap A_{2} \cap A_{3})}{\Pr(A_{1} \cap A_{2})} \cdots = \Pr(A_{1} \cap \cdots \cap A_{n}).
+	\]
+\end{proofenv}
+
+\begin{theoremenv}[Law of Total Probability]
+	Let $B_{1}, B_{2}, \ldots, B_{n}$ form a \textbf{partition} of $S$: they are mutually exclusive and exhaustive ($\bigcup_{i} B_{i} = S$). If $\Pr(B_{i}) > 0$ for all $i$, then for any event $A$,
+	\[
+	\Pr(A) = \sum_{i=1}^{n} \condpr{A}{B_{i}} \, \Pr(B_{i}).
+	\]
+\end{theoremenv}
+
+\begin{proofenv}
+	$A = A \cap S = A \cap \bigl(\bigcup_{i} B_{i}\bigr) = \bigcup_{i} (A \cap B_{i})$, and the $A \cap B_{i}$ are disjoint.
+	Then $\Pr(A) = \sum_{i} \Pr(A \cap B_{i}) = \sum_{i} \condpr{A}{B_{i}} \Pr(B_{i})$, where the final equality follows from the definition of conditional probability.
+\end{proofenv}
+
+\begin{remarkenv}
+	The Law of Total Probability is a \textbf{divide-and-conquer} strategy: to compute $\Pr(A)$, partition the sample space into cases $B_{i}$ where the conditional probability $\condpr{A}{B_{i}}$ is easier to compute, then take the weighted average with weights $\Pr(B_{i})$. This is arguably the single most important technique in the subject.
+\end{remarkenv}
+
+\section{Bayes' Rule}
+
+\begin{theoremenv}[Bayes' Rule]
+	For events $A$ and $B$ with positive probability,
+	\[
+	\condpr{A}{B} = \frac{\condpr{B}{A} \, \Pr(A)}{\Pr(B)} = \frac{\condpr{B}{A} \, \Pr(A)}{\condpr{B}{A} \Pr(A) + \condpr{B}{A^{c}} \Pr(A^{c})}.
+	\]
+	More generally, if $A_{1}, \ldots, A_{n}$ partition $S$ and $\Pr(B) > 0$, then
+	\[
+	\condpr{A_{i}}{B} = \frac{\condpr{B}{A_{i}} \, \Pr(A_{i})}{\sum_{j=1}^{n} \condpr{B}{A_{j}} \, \Pr(A_{j})}.
+	\]
+\end{theoremenv}
+
+\begin{remarkenv}
+	Bayes' Rule inverts the direction of conditioning. We think of the $A_{i}$ as \textbf{hypotheses} (or causes) and $B$ as \textbf{evidence} (or an observed effect). Bayes' Rule tells us how to update our belief about the hypotheses after observing the evidence:
+	\[
+	\underbrace{\condpr{A_{i}}{B}}_{\text{posterior}} \; \propto \; \underbrace{\condpr{B}{A_{i}}}_{\text{likelihood}} \; \cdot \; \underbrace{\Pr(A_{i})}_{\text{prior}}.
+	\]
+	The denominator is a normalizing constant (the total probability of the evidence). This simple formula is the foundation of Bayesian inference.
+\end{remarkenv}
+
+\begin{exampleenv}[Medical Testing]
+	A disease affects $1\%$ of the population. A test for the disease has sensitivity $95\%$ ($\condpr{\text{positive}}{\text{diseased}} = 0.95$) and specificity $95\%$ ($\condpr{\text{negative}}{\text{healthy}} = 0.95$). If a randomly selected person tests positive, what is the probability they have the disease?
+
+	Let $D$ be the event of having the disease. Then
+	\[
+	\condpr{D}{\text{positive}} = \frac{\condpr{\text{positive}}{D} \Pr(D)}{\condpr{\text{positive}}{D} \Pr(D) + \condpr{\text{positive}}{D^{c}} \Pr(D^{c})}
+	= \frac{0.95 \times 0.01}{0.95 \times 0.01 + 0.05 \times 0.99} \approx 0.161.
+	\]
+	Despite a $95\%$ accurate test, the posterior probability is only about $16\%$. This seems paradoxical but is driven by the low base rate ($\Pr(D) = 0.01$): most positives are false positives because there are so many healthy people to begin with.
+\end{exampleenv}
+
+\begin{exampleenv}[Monty Hall Problem]
+	There are three doors, behind one of which is a car (the others have goats). You pick a door. The host (Monty Hall), who knows what is behind the doors, opens a different door that reveals a goat. You may now switch to the remaining unopened door. Should you switch?
+
+	Let $C_{i}$ be the event that the car is behind door $i$ ($i = 1,2,3$) and $M_{j}$ be the event that Monty opens door $j$. Suppose you initially pick door $1$ and Monty opens door $2$ (revealing a goat). By Bayes' Rule,
+	\[
+	\condpr{C_{3}}{M_{2}}
+	= \frac{\condpr{M_{2}}{C_{3}} \, \Pr(C_{3})}
+	       {\condpr{M_{2}}{C_{1}} \Pr(C_{1})
+	        + \condpr{M_{2}}{C_{2}} \Pr(C_{2})
+	        + \condpr{M_{2}}{C_{3}} \Pr(C_{3})}.
+	\]
+	Since Monty must open a goat door, $\condpr{M_{2}}{C_{3}} = 1$ (door $2$ is the only goat he can show, since door $1$ is your pick and door $3$ has the car). Also $\condpr{M_{2}}{C_{1}} = 1/2$ (he chooses randomly between doors $2$ and $3$), $\condpr{M_{2}}{C_{2}} = 0$ (he cannot open the car door). Hence:
+	\[
+	\condpr{C_{3}}{M_{2}} = \frac{1 \cdot (1/3)}{(1/2)(1/3) + 0 + 1 \cdot (1/3)} = \frac{2}{3}.
+	\]
+	Switching doubles your chance of winning, from $1/3$ to $2/3$.
+\end{exampleenv}
+
+\begin{remarkenv}
+	The Monty Hall problem illustrates a deep principle: conditioning is \textbf{not} the same as ``restricting attention to remaining possibilities with equal probabilities.'' The host's action is constrained by knowledge — he cannot open the car door. Bayes' Rule correctly accounts for this \textbf{data-generating mechanism}, which naive intuition often ignores.
+\end{remarkenv}
+
+\section{Independence}
+
+\begin{definitionenv}[Independence of Two Events]
+	Events $A$ and $B$ are \textbf{independent}, denoted $A \indep B$, if
+	\[
+	\Pr(A \cap B) = \Pr(A) \Pr(B).
+	\]
+	Equivalently, if $\Pr(B) > 0$, then $\condpr{A}{B} = \Pr(A)$ — knowledge of $B$ does not change the probability of $A$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	\textbf{Independence $\neq$ mutual exclusivity.} In fact, if $A$ and $B$ are mutually exclusive with positive probability, they are \textbf{dependent}: knowing $B$ occurred makes $A$ impossible ($\condpr{A}{B} = 0 \neq \Pr(A)$).
+\end{remarkenv}
+
+\begin{definitionenv}[Independence of Multiple Events]
+	Events $A_{1}, A_{2}, \ldots, A_{n}$ are \textbf{independent} if, for every subset $I \subseteq \{1, 2, \ldots, n\}$,
+	\[
+	\Pr\left(\bigcap_{i \in I} A_{i}\right) = \prod_{i \in I} \Pr(A_{i}).
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	Pairwise independence is \textbf{not} sufficient for full independence. Equality must hold for \emph{all} subsets, not just pairs. A classic counterexample: toss two fair coins, let $A = \{\text{first coin is heads}\}$, $B = \{\text{second coin is heads}\}$, and $C = \{\text{both coins show the same}\}$. These are pairwise independent but not jointly independent, since $\Pr(A \cap B \cap C) = 1/4 \neq \Pr(A)\Pr(B)\Pr(C) = 1/8$.
+\end{remarkenv}
+
+\begin{definitionenv}[Conditional Independence]
+	Events $A$ and $B$ are \textbf{conditionally independent} given $C$ (with $\Pr(C) > 0$) if
+	\[
+	\Pr(A \cap B \given C) = \condpr{A}{C} \condpr{B}{C}.
+	\]
+	Equivalently, $\condpr{A}{B \cap C} = \condpr{A}{C}$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	Conditional independence is a subtle and easily misunderstood concept. It is entirely possible for events to be:
+	\begin{itemize}
+		\item Marginally independent but conditionally dependent (the ``explaining away'' effect).
+		\item Marginally dependent but conditionally independent (common cause structures).
+	\end{itemize}
+	These phenomena are central to graphical models and causal inference.
+\end{remarkenv}
+
+\begin{exampleenv}[Simpson's Paradox]
+	Consider a medical trial comparing two treatments. Overall, treatment $A$ appears better ($60\%$ success vs.\ $50\%$ for $B$). However, when stratified by disease severity (mild vs.\ severe), treatment $B$ is better in \emph{both} subgroups. This reversal occurs because the distribution of severity differs between treatment groups, illustrating that aggregation can mask or reverse conditional relationships. Proper conditioning eliminates the paradox.
+\end{exampleenv}
+
+\section{Coherency of Bayes' Rule}
+
+\begin{remarkenv}
+	A particularly appealing feature of Bayes' Rule is its \textbf{coherency}: if you receive two pieces of evidence $E_{1}$ and $E_{2}$, updating in sequence (first on $E_{1}$, then on $E_{2}$) yields the same posterior as updating on both simultaneously:
+	\[
+	\condpr{H}{E_{1} \cap E_{2}} \propto \condpr{E_{1} \cap E_{2}}{H} \Pr(H) = \condpr{E_{2}}{H \cap E_{1}} \condpr{E_{1}}{H} \Pr(H).
+	\]
+	If $E_{1}$ and $E_{2}$ are conditionally independent given $H$, this further simplifies to $\condpr{E_{2}}{H} \condpr{E_{1}}{H} \Pr(H)$. Sequential updating with independent evidence is computationally convenient and conceptually elegant.
+\end{remarkenv}
+
+\section{The Gambler's Ruin Problem}
+
+\begin{exampleenv}[Gambler's Ruin]
+	A gambler starts with $\$i$ and bets $\$1$ on independent fair coin flips, winning $\$1$ on heads and losing $\$1$ on tails. The game ends when the gambler reaches $\$N$ (win) or $\$0$ (ruin). Let $p_{i}$ be the probability of reaching $N$ starting from $i$.
+
+	Conditioning on the first flip:
+	\[
+	p_{i} = \frac{1}{2} p_{i+1} + \frac{1}{2} p_{i-1}, \qquad p_{0} = 0,\; p_{N} = 1.
+	\]
+	This recurrence has solution $p_{i} = i/N$ for a fair game. With an unfair coin ($p \neq 1/2$), the solution is
+	\[
+	p_{i} = \frac{1 - \bigl(\frac{1-p}{p}\bigr)^{i}}{1 - \bigl(\frac{1-p}{p}\bigr)^{N}}.
+	\]
+	This shows that even a slight house advantage makes ruin nearly certain over a long enough time horizon.
+\end{exampleenv}

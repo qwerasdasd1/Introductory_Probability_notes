@@ -1,0 +1,186 @@
+\chapter{Random Variables and Their Distributions}
+
+Random variables bridge the gap between the abstract sample space and concrete numerical summaries. Instead of working directly with events in $S$, we work with numerical functions on $S$ whose distributions encapsulate all relevant probabilistic information.
+
+\section{Definition of a Random Variable}
+
+\begin{definitionenv}[Random Variable]
+	Given a sample space $S$, a \textbf{random variable} (r.v.) is a function $X : S \to \R$ that assigns a real number to each outcome. We write $X$ (capital) for the function and $x$ (lowercase) for a particular value it may take.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The term ``random variable'' is misleading — $X$ is neither random nor a variable; it is a \textbf{deterministic function} from $S$ to $\R$. The randomness resides entirely in which outcome $s \in S$ is realized. Once $s$ is known, $X(s)$ is determined. This perspective is crucial: it means that any operation on random variables is ultimately an operation on functions defined on the same probability space.
+\end{remarkenv}
+
+\begin{exampleenv}
+	\begin{itemize}
+		\item Toss a coin twice. Let $X$ be the number of heads. Then $X(HH) = 2$, $X(HT) = X(TH) = 1$, $X(TT) = 0$.
+		\item Let $Y$ be the indicator of the first head: $Y = 1$ if the first toss is heads, $0$ otherwise.
+	\end{itemize}
+	Both $X$ and $Y$ are functions on the same sample space $S = \{HH, HT, TH, TT\}$.
+\end{exampleenv}
+
+\section{Distributions and the Probability Mass Function}
+
+\begin{definitionenv}[Probability Mass Function]
+	For a discrete random variable $X$ taking values $x_{1}, x_{2}, \ldots$, the \textbf{probability mass function} (PMF) is
+	\[
+	p_{X}(x) = \Pr(X = x).
+	\]
+	The PMF satisfies $p_{X}(x) \geq 0$ for all $x$, and $\sum_{x} p_{X}(x) = 1$.
+\end{definitionenv}
+
+\begin{remarkenv}
+	The subscript in $p_{X}$ is essential when dealing with multiple random variables. $p_{X}(x)$ and $p_{Y}(y)$ are different functions. The PMF of $X$ is the distribution of $X$, and two random variables with the same PMF are said to be \textbf{identically distributed}, written $X \sim Y$ in distribution.
+\end{remarkenv}
+
+\begin{definitionenv}[Independent Random Variables]
+	Random variables $X$ and $Y$ are \textbf{independent} if, for all $x, y$,
+	\[
+	\Pr(X = x, Y = y) = \Pr(X = x) \Pr(Y = y),
+	\]
+	i.e., the events $\{X = x\}$ and $\{Y = y\}$ are independent for every $x, y$. This generalizes to $n$ random variables: $X_{1}, \ldots, X_{n}$ are independent if the joint PMF factorizes,
+	\[
+	\Pr(X_{1} = x_{1}, \ldots, X_{n} = x_{n}) = \prod_{i=1}^{n} \Pr(X_{i} = x_{i}).
+	\]
+\end{definitionenv}
+
+\section{Cumulative Distribution Function}
+
+\begin{definitionenv}[Cumulative Distribution Function]
+	The \textbf{cumulative distribution function} (CDF) of a random variable $X$ is
+	\[
+	F_{X}(x) = \Pr(X \leq x), \quad x \in \R.
+	\]
+\end{definitionenv}
+
+\begin{propositionenv}[Properties of the CDF]
+	\begin{enumerate}
+		\item $F_{X}$ is non-decreasing: if $x_{1} \leq x_{2}$ then $F_{X}(x_{1}) \leq F_{X}(x_{2})$.
+		\item $F_{X}$ is right-continuous: $\lim_{x \to a^{+}} F_{X}(x) = F_{X}(a)$.
+		\item $\lim_{x \to -\infty} F_{X}(x) = 0$, $\lim_{x \to \infty} F_{X}(x) = 1$.
+	\end{enumerate}
+	For a discrete r.v., the CDF is a step function with jumps at the possible values; the height of the jump at $x$ is $\Pr(X = x)$.
+\end{propositionenv}
+
+\begin{remarkenv}
+	The CDF is a universal description of a random variable's distribution — it exists for discrete, continuous, and mixed random variables alike. For discrete r.v.s, the PMF is often more convenient; for continuous r.v.s, the PDF fills the same role. But the CDF always works.
+\end{remarkenv}
+
+\section{The Bernoulli and Binomial Distributions}
+
+\begin{definitionenv}[Bernoulli Distribution]
+	A random variable $X$ has the \textbf{Bernoulli distribution} with parameter $p \in [0, 1]$, denoted $X \sim \Bern(p)$, if
+	\[
+	\Pr(X = 1) = p, \qquad \Pr(X = 0) = 1 - p.
+	\]
+	This models a single trial with two possible outcomes (success/failure).
+\end{definitionenv}
+
+\begin{definitionenv}[Binomial Distribution]
+	Let $X$ be the number of successes in $n$ independent $\Bern(p)$ trials. Then $X$ has the \textbf{Binomial distribution} with parameters $n$ and $p$, denoted $X \sim \Bin(n, p)$, with PMF
+	\[
+	\Pr(X = k) = \binom{n}{k} p^{k} (1-p)^{n-k}, \quad k = 0, 1, \ldots, n.
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	The binomial coefficient $\binom{n}{k}$ counts the number of sequences of $n$ trials with exactly $k$ successes. The factor $p^{k} (1-p)^{n-k}$ is the probability of any one such specific sequence, by independence. Each sequence is mutually exclusive, so we sum their probabilities, which yields the product.
+\end{remarkenv}
+
+\begin{propositionenv}[Sum of Independent Binomials]
+	If $X \sim \Bin(n, p)$, $Y \sim \Bin(m, p)$, and $X \indep Y$, then $X + Y \sim \Bin(n+m, p)$.
+\end{propositionenv}
+
+\begin{proofenv}[Story proof]
+	$X$ counts successes in $n$ independent $\Bern(p)$ trials; $Y$ counts successes in $m$ independent $\Bern(p)$ trials. By independence of $X$ and $Y$, all $n+m$ trials are independent $\Bern(p)$. The total number of successes is therefore $\Bin(n+m, p)$.
+\end{proofenv}
+
+\section{The Hypergeometric Distribution}
+
+\begin{definitionenv}[Hypergeometric Distribution]
+	Suppose an urn contains $w$ white balls and $b$ black balls. Draw $n$ balls \textbf{without replacement}. Let $X$ be the number of white balls drawn. Then $X \sim \HGeom(w, b, n)$ has PMF
+	\[
+	\Pr(X = k) = \frac{\binom{w}{k} \binom{b}{n-k}}{\binom{w+b}{n}}, \quad \max(0, n-b) \leq k \leq \min(n, w).
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	The key difference between the Binomial and Hypergeometric is \textbf{sampling without replacement} vs.\ \textbf{with replacement}. Without replacement, the draws are dependent — knowing the first ball is white slightly lowers the chance the second is white. The Hypergeometric PMF follows directly from the naive definition: choose $k$ white balls from $w$ and $n-k$ black balls from $b$, divided by all ways to choose $n$ balls from $w+b$.
+
+	A useful intuition: for a large population ($w+b \to \infty$) with fixed proportion $p = w/(w+b)$, the Hypergeometric approaches the Binomial, because the dependence between draws becomes negligible.
+\end{remarkenv}
+
+\section{The Geometric and Negative Binomial Distributions}
+
+\begin{definitionenv}[Geometric Distribution]
+	Consider a sequence of independent $\Bern(p)$ trials. Let $X$ be the number of failures before the first success. Then $X \sim \Geom(p)$ has PMF
+	\[
+	\Pr(X = k) = (1-p)^{k} p, \quad k = 0, 1, 2, \ldots
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	There are two common conventions for the Geometric distribution: (1) count the number of \textbf{failures} before the first success (support $\{0,1,2,\ldots\}$, used here and in Blitzstein), or (2) count the number of \textbf{trials} until the first success (support $\{1,2,3,\ldots\}$). The first convention makes the Geometric a special case of the Negative Binomial and simplifies certain formulas. Always check which convention an author uses.
+\end{remarkenv}
+
+\begin{definitionenv}[Negative Binomial Distribution]
+	Let $X$ be the number of failures before the $r$th success in a sequence of independent $\Bern(p)$ trials. Then $X \sim \NBin(r, p)$ has PMF
+	\[
+	\Pr(X = k) = \binom{k+r-1}{r-1} p^{r} (1-p)^{k}, \quad k = 0, 1, 2, \ldots
+	\]
+\end{definitionenv}
+
+\begin{remarkenv}
+	The story: the $r$th success must occur on trial $k+r$. Among the first $k+r-1$ trials, exactly $r-1$ are successes, which can happen in $\binom{k+r-1}{r-1}$ ways, each with probability $p^{r-1}(1-p)^{k}$. Then the final trial (the $r$th success) adds a factor $p$. The $\Geom(p)$ is the special case $\NBin(1, p)$.
+\end{remarkenv}
+
+\begin{propositionenv}[Memoryless Property of the Geometric]
+	If $X \sim \Geom(p)$, then for nonnegative integers $s, t$,
+	\[
+	\Pr(X \geq s + t \given X \geq s) = \Pr(X \geq t).
+	\]
+\end{propositionenv}
+
+\begin{proofenv}
+	$\Pr(X \geq k) = \sum_{j=k}^{\infty} (1-p)^{j} p = (1-p)^{k}$. Hence
+	\[
+	\Pr(X \geq s+t \given X \geq s) = \frac{(1-p)^{s+t}}{(1-p)^{s}} = (1-p)^{t} = \Pr(X \geq t).
+	\]
+\end{proofenv}
+
+\begin{remarkenv}
+	The memoryless property says: given that you've already had $s$ failures, the additional number of failures you expect is the same as if you were starting fresh. The coin has no memory. Among discrete distributions supported on $\{0,1,2,\ldots\}$, the Geometric is the \textbf{only} memoryless distribution. (The Exponential is the continuous analogue.)
+\end{remarkenv}
+
+\section{Functions of Random Variables}
+
+\begin{remarkenv}
+	If $X$ is a random variable with PMF $p_{X}$, and $g : \R \to \R$ is a function, then $Y = g(X)$ is also a random variable. Its PMF is obtained by summing the probabilities of all $x$ that map to each $y$:
+	\[
+	p_{Y}(y) = \Pr(g(X) = y) = \sum_{x : g(x) = y} p_{X}(x).
+	\]
+	In general, $g(X)$ does \textbf{not} have the same distribution family as $X$, and $\E[g(X)]$ cannot be computed simply by applying $g$ to $\E[X]$ (see Chapter~4 on LOTUS).
+\end{remarkenv}
+
+\begin{exampleenv}
+	Let $X \sim \Bin(n, p)$ and $Y = n - X$ (the number of failures). Then every success for $X$ is a failure for $Y$, so $Y \sim \Bin(n, 1-p)$. This is a rare case where the distribution family is preserved.
+\end{exampleenv}
+
+\section{Connections Between Distributions}
+
+\begin{remarkenv}
+	A unifying perspective: all the named discrete distributions introduced so far arise from \textbf{sampling stories} — concrete probabilistic experiments. Recognizing which story an applied problem corresponds to is often more important than memorizing PMF formulas.
+
+	\begin{center}
+	\begin{tabular}{c|l}
+		\textbf{Distribution} & \textbf{Story} \\
+		\hline
+		$\Bern(p)$ & One binary trial \\
+		$\Bin(n,p)$ & $n$ independent $\Bern(p)$ trials, count successes \\
+		$\HGeom(w,b,n)$ & Sample $n$ without replacement from $w$ white, $b$ black \\
+		$\Geom(p)$ & Independent $\Bern(p)$ trials until first success \\
+		$\NBin(r,p)$ & Independent $\Bern(p)$ trials until $r$th success \\
+	\end{tabular}
+	\end{center}
+\end{remarkenv}
